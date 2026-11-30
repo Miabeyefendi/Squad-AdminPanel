@@ -137,9 +137,9 @@ test('the webhook: only Discord, only the owner, never shown or written', async 
   const { plugin, session } = await panel();
   const [root, ada] = [await session('root'), await session('ada')];
   const discord = fakeDiscord(plugin.notifier);
-  const save = (who, change, confirmPassword = PW) => who.post('/api/server', { op: 'notify', change, confirmPassword });
+  const save = (who, change, confirmPassword = PW) => who.post('/api/integrations', { op: 'notify', change, confirmPassword });
   assert.equal((await save(ada, { url: HOOK, enabled: true })).status, 403);
-  assert.equal((await ada.post('/api/server', { op: 'notifyTest' })).status, 403);
+  assert.equal((await ada.post('/api/integrations', { op: 'notifyTest' })).status, 403);
   assert.equal((await save(root, { url: HOOK }, 'wrong-password-1')).status, 403);
   for (const url of ['http://discord.com/api/webhooks/123456789012345678/abcdefghijklmnopqrstuvwx', 'https://evil.example/api/webhooks/123456789012345678/abcdefghijklmnopqrstuvwx',
     'https://discord.com.evil.example/api/webhooks/123456789012345678/abcdefghijklmnopqrstuvwx', `${HOOK}/../../x`, 'https://127.0.0.1/api/webhooks/123456789012345678/abcdefghijklmnopqrstuvwx']) {
@@ -148,11 +148,11 @@ test('the webhook: only Discord, only the owner, never shown or written', async 
   assert.equal((await save(root, { enabled: true })).status, 400, 'no address yet');
   const saved = await save(root, { url: HOOK, enabled: true });
   assert.equal(saved.status, 200);
-  const page = await root.get('/api/server');
+  const page = await root.get('/api/integrations');
   for (const text of [saved.text, page.text, everyLog(plugin)]) assert.doesNotMatch(text, /abcdefghij|123456789012345678/);
   assert.equal(page.data.notify.tail, 'TAIL');
   assert.doesNotMatch(fs.readFileSync(path.join(plugin.store.dataDir, 'notify.enc'), 'utf8'), /webhooks/);
-  assert.equal((await root.post('/api/server', { op: 'notifyTest' })).status, 200);
+  assert.equal((await root.post('/api/integrations', { op: 'notifyTest' })).status, 200);
   assert.equal(discord.sent[0].url, HOOK);
   assert.equal(discord.sent[0].options.redirect, 'error');
 });

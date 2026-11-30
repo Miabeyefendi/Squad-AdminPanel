@@ -33,7 +33,7 @@ const needText = (value, what) => cleanText(value) || fail(`${what} is empty.`);
 // the only things a request can run
 const HANDLERS = Object.fromEntries(['warn', 'messagePlayer', 'messageGroup', 'broadcast', 'kick', 'ban', 'moveTeam', 'removeFromSquad',
   'note', 'nextLayer', 'changeLayer', 'endMatch', 'restartMatch', 'shuffle', 'demoteCommander', 'disbandSquad',
-  'maxPlayers', 'queueLimit'].map((n) => [n, `do_${n}`]));
+  'maxPlayers', 'queueLimit', 'demoStart', 'demoStop', 'flag', 'unflag'].map((n) => [n, `do_${n}`]));
 
 const ROUND_COMMANDS = ['now', 'cancel', 'unlock', 'preview'];
 // The permission each request needs. Bans and Smart Shuffle depend on what exactly is asked.
@@ -45,6 +45,7 @@ const NEEDS = {
   restartMatch: () => 'match.control',
   demoteCommander: () => 'commander.demote', disbandSquad: () => 'squad.disband',
   maxPlayers: () => 'server.settings', queueLimit: () => 'server.settings',
+  demoStart: () => 'demo.record', demoStop: () => 'demo.record', flag: () => 'flags.manage', unflag: () => 'flags.manage',
   shuffle: ({ command }) => (ROUND_COMMANDS.includes(command) ? 'shuffle.round' : 'shuffle.switches')
 };
 
@@ -58,8 +59,9 @@ const GROUP_NAMES = { team1: 'Team 1', team2: 'Team 2', admins: 'Admins', noSqua
 // made by miabeyefendi
 export class Actions {
   // rconVerbosity says how much SquadJS prints about RCON; null when that cannot be told
-  constructor({ server, store, shuffle = null, getLayers = async () => [], rconVerbosity = async () => null }) {
+  constructor({ server, store, shuffle = null, tracker = null, getLayers = async () => [], rconVerbosity = async () => null }) {
     this.rconVerbosity = rconVerbosity;
+    this.tracker = tracker;
     this.server = server;
     this.store = store;
     this.shuffle = shuffle;
@@ -329,6 +331,43 @@ export class Actions {
     } catch { /* replaced below */ }
     if (!ok) fail('The password was not changed. Check the connection to the game server.', 502);
     this.audit(user, 'Server setting', 'Server password', password ? 'set' : 'removed');
+    return { done: 1 };
+  }
+
+  // A demo of the match on the game server (Squad 10.6 and later): evidence for a cheating report.
+  // The file is written by the game, on the game server; the panel only starts and stops it.
+  async do_demoStart(_, user) {
+    if (this.tracker?.recording) fail('A recording is already running.', 409);
+    const stamp = new Date().toISOString().replace(/[-:]/g, '').replace('T', '_').slice(0, 13);
+    const name = `Panel_${stamp}`;
+    await accepted(this.server.rcon.execute(`AdminDemoRec ${name}`));
+    this.tracker?.setRecording({ at: Date.now(), by: user.name, name });
+    this.audit(user, 'Recording started', name);
+    return { done: 1, name };
+  }
+
+  async do_demoStop(_, user) {
+    await accepted(this.server.rcon.execute('AdminDemoStop'));
+    const name = this.tracker?.recording?.name || 'Demo';
+    this.tracker?.setRecording(null);
+    this.audit(user, 'Recording stopped', name);
+    return { done: 1 };
+  }
+
+  // the watchlist: a player to keep an eye on, with the reason; the panel warns when they are on
+  async do_flag({ id, reason }, user) {
+    if (typeof id !== 'string' || !ID.test(id)) fail('Invalid player ID.');
+    const text = needText(reason, 'The reason');
+    const name = this.nameOf(id);
+    this.store.setFlag(id, { by: user.name, reason: text, name });
+    this.audit(user, 'Watchlist add', name, text);
+    return { done: 1 };
+  }
+
+  async do_unflag({ id }, user) {
+    if (typeof id !== 'string' || !ID.test(id)) fail('Invalid player ID.');
+    if (!this.store.clearFlag(id)) fail('That player is not on the watchlist.', 404);
+    this.audit(user, 'Watchlist remove', this.nameOf(id));
     return { done: 1 };
   }
 

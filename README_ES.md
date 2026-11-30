@@ -37,9 +37,9 @@
 ## 🎬 En acción
 
 <div align="center">
-  <img src="./screenshots/demo.gif" width="92%" alt="Recorrido animado por Squad Admin Panel: resumen, marcador, kill feed, escuadras y chat, ficha de jugador, mapas, Smart Shuffle, Smart Map Pool, plugins, permisos e historial">
+  <img src="./screenshots/demo.gif" width="92%" alt="Recorrido animado por Squad Admin Panel: resumen, marcador, kill feed, escuadras y chat, ficha de jugador, mapas, Smart Shuffle, Smart Map Pool, bans y marcas, historial de partidas, plugins, permisos e historial">
   <br/>
-  <sub><b>Recorrido por el panel</b> · doce pantallas, datos de demo</sub>
+  <sub><b>Recorrido por el panel</b> · catorce pantallas, datos de demo</sub>
 </div>
 
 ---
@@ -58,7 +58,11 @@
 - **Historial y registros** - avisos, expulsiones, baneos y notas que sobreviven a los reinicios; exportación CSV
 - **Reglas automáticas** - todas desactivadas al principio
 - **Gestor de plugins de SquadJS** - activa y configura otros plugins desde el navegador
-- **Página del servidor** - límite de jugadores y de cola, contraseña del servidor, anuncios automáticos y avisos a Discord en un solo sentido (baneos, expulsiones, llamadas `!admin`), desactivados por defecto
+- **Página del servidor** - límite de jugadores y de cola, contraseña del servidor y anuncios automáticos
+- **Bans y marcas** - la situación de cada jugador de un vistazo: un baneo vigente o terminado, la lista de vigilancia con su motivo, avisos, expulsiones y baneos con los tres últimos motivos. Los jugadores vigilados llevan una marca en todo el panel y aparecen en el resumen al entrar
+- **Historial de partidas y estadísticas** - cada partida terminada con ganador, tickets y las cifras de ambos equipos; bajas, muertes, reanimaciones y horas por jugador en las partidas guardadas
+- **Grabación de partida** - inicia y detén una grabación demo desde el resumen, como prueba contra tramposos (Squad 10.6 o posterior); una marca REC se ve mientras graba
+- **Integraciones** - servicios externos en un solo lugar, desactivados por defecto y cada uno dice qué envía: avisos a Discord en un solo sentido y la comprobación en la [Community Ban List](https://communitybanlist.com/) de quien entra
 - **Jugadores que acaban de salir** - los últimos 30 minutos con sus teamkills e historial, para poder banearlos; botones para destituir al comandante o disolver una escuadra
 - **Cinco idiomas en el panel** - inglés, turco, alemán, ruso y chino, con una bandera arriba a la derecha; los nombres de ajustes de los plugins no se traducen
 - **Autoalojado** - sin cuentas ni nube, sin paquetes npm adicionales, datos cifrados
@@ -83,7 +87,7 @@
 
 ### Instalar
 
-1. Descarga `Squad-AdminPanel-v1.3.0.zip` de la [página de versiones](https://github.com/Miabeyefendi/Squad-AdminPanel/releases/latest).
+1. Descarga `Squad-AdminPanel-v1.4.0.zip` de la [página de versiones](https://github.com/Miabeyefendi/Squad-AdminPanel/releases/latest).
 2. Extrae `admin-panel.js` y la carpeta `admin-panel` en `squad-server/plugins/` de SquadJS.
 3. Añade a la lista `plugins` de `config.json`:
 
@@ -96,12 +100,12 @@
 <details>
 <summary><b>Sobre el archivo de la versión</b></summary>
 
-El zip es una copia de `src/squadjs/` (tag `v1.3.0`) con `LICENSE` y `NOTICE` dentro de `admin-panel/`. No hay compilación ni código minificado.
+El zip es una copia de `src/squadjs/` (tag `v1.4.0`) con `LICENSE` y `NOTICE` dentro de `admin-panel/`. No hay compilación ni código minificado.
 
-SHA-256 de `Squad-AdminPanel-v1.3.0.zip`:
+SHA-256 de `Squad-AdminPanel-v1.4.0.zip`:
 
 ```
-4bab7d46f0701e2b44caf9d24f8aa27a7f7653a6640cfc1fcc2efe9a7d4e36d9
+9a7291bac8ac494f5db5ad07c3dfbced4509056a6d88dc3fc04bb39ee4bd59b4
 ```
 
 </details>
@@ -191,6 +195,10 @@ Nombres y cifras son de la demo. Las imágenes de mapas y facciones de estas cap
   <td align="center" width="50%"><img src="./screenshots/mappool-dark.png" width="100%" alt="Smart Map Pool: lista de pools junto al pool en uso con sus cifras de simulación y capas"/><br/><sub><b>Smart Map Pool</b> · un pool en uso, tus archivos guardados</sub></td>
   <td align="center" width="50%"><img src="./screenshots/mappool-weekly-dark.png" width="100%" alt="Un pool semanal en uso: semana 1 de 4, la fecha del próximo cambio y la opción de cambiar cada 7 días"/><br/><sub><b>Pools semanales</b> · la semana cambia sola</sub></td>
 </tr>
+<tr>
+  <td align="center" width="50%"><img src="./screenshots/bans-flags-dark.png" width="100%" alt="Bans y marcas: cada jugador con su baneo, motivo de vigilancia, cifras y los tres últimos motivos"/><br/><sub><b>Bans y marcas</b> · la situación de cada jugador</sub></td>
+  <td align="center" width="50%"><img src="./screenshots/match-history-dark.png" width="100%" alt="Historial de partidas: partidas terminadas con ganador y tickets, una abierta con ambos equipos"/><br/><sub><b>Historial de partidas</b> · cada partida terminada</sub></td>
+</tr>
 </table>
 
 ---
@@ -243,7 +251,7 @@ Sí, los del día a día: expulsar, banear, avisar, anunciar, cambiar de equipo,
 <details>
 <summary><b>¿Necesito BattleMetrics u otro servicio RCON?</b></summary>
 
-No. El panel corre en tu servidor y habla con el juego mediante SquadJS. No copia ningún servicio de pago: por ejemplo, no tiene listas de baneos compartidas entre comunidades.
+No. El panel funciona en tu propio servidor y habla con el juego a través de SquadJS. No es una copia de ningún servicio de pago. Puede comprobar a quien entra en la [Community Ban List](https://communitybanlist.com/) pública (desactivado por defecto), pero no comparte tus baneos con nadie.
 
 </details>
 
@@ -289,7 +297,7 @@ Sí. Elige un pool semanal en **Smart Map Pool**: **Change the week by itself, e
 <details>
 <summary><b>¿Qué no está probado?</b></summary>
 
-Las acciones sobre jugadores reales, disolver escuadras y las cifras de daño en una partida real. Novedades de 1.1.0 aún sin probar en un servidor real: destituir al comandante, disolver una escuadra con el botón, banear a un jugador que ya salió, los límites de jugadores y de cola y la contraseña del servidor. Todavía no se ha enviado ningún mensaje a un canal real de Discord. Novedades de 1.2.0: el Kill Feed solo ha leído un registro emulado, así que los nombres de armas y sus cifras aún no se han comparado con una partida real; los dos botones de recordatorio no han llegado a jugadores reales. Novedad de 1.3.0: Smart Map Pool solo ha escrito en una carpeta `ServerConfig` de prueba. No se ha comprobado si Squad lee los archivos nuevos con el servidor en marcha o solo tras reiniciar.
+Las acciones sobre jugadores reales, disolver escuadras y las cifras de daño en una partida real. Novedades de 1.1.0 aún sin probar en un servidor real: destituir al comandante, disolver una escuadra con el botón, banear a un jugador que ya salió, los límites de jugadores y de cola y la contraseña del servidor. Todavía no se ha enviado ningún mensaje a un canal real de Discord. Novedades de 1.2.0: el Kill Feed solo ha leído un registro emulado, así que los nombres de armas y sus cifras aún no se han comparado con una partida real; los dos botones de recordatorio no han llegado a jugadores reales. Novedad de 1.3.0: Smart Map Pool solo ha escrito en una carpeta `ServerConfig` de prueba. No se ha comprobado si Squad lee los archivos nuevos con el servidor en marcha o solo tras reiniciar. Novedades de 1.4.0: los botones de grabación no se han usado en un servidor real (el comando, dónde escribe el juego el archivo y si se detiene al final de la partida), el historial no ha visto el final de una ronda real y la comprobación de la Community Ban List solo ha respondido a preguntas de prueba.
 
 </details>
 

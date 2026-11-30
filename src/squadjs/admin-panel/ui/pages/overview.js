@@ -1,5 +1,5 @@
 // What is happening now and what needs an admin, from top to bottom.
-import { $, S, api, app, byId, clock, commanderOf, draw, elapsed, gate, hasLeaderKit, html, icon, mark, may, messagePlayer, messageTo, nameClass, plural, rankBadge, shuffleCommand, squadText, t, tAction, teamName, thisMatch, tkLine } from '../core.js';
+import { $, S, api, app, ask, byId, clock, commanderOf, draw, elapsed, gate, hasLeaderKit, html, icon, mark, may, messagePlayer, messageTo, nameClass, plural, post, rankBadge, shuffleCommand, squadText, t, tAction, teamName, thisMatch, tkLine, watchMarks } from '../core.js';
 import { flag, mapKey, sceneArt } from '../art.js';
 
 const layerName = (l) => l?.name || t('Unknown');
@@ -50,6 +50,12 @@ function attention() {
   for (const s of squads.filter((q) => q.copycat)) {
     items.push({ kind: t('Check squad'), body: html`<span class="line"><b>${t('Two squads are named Command Squad on team {n}', { n: s.team })}</b></span><span class="sub xs">${t("Squad {n} is the newer one. The panel treats the other as the commander's squad.", { n: s.id })}</span>`, side: html`<button class="btn small" data-go="players">${t('Squads')}</button>` });
   }
+  const watched = players.filter((p) => p.flag || p.cbl);
+  if (watched.length) {
+    items.push({ kind: t('Watch'), strong: true,
+      body: html`<span class="line">${watched.slice(0, 6).map((p) => html`<button class="chipbtn" data-player="${p.id}">${mark(p.team)}${watchMarks(p)}${p.name}</button>`)}${watched.length > 6 ? html`<span class="sub xs">${t('+{n} more', { n: watched.length - 6 })}</span>` : ''}</span><span class="sub xs">${t('{count} on the watchlist or the Community Ban List are on the server', { count: plural(watched.length, 'player') })}</span>`,
+      side: html`<button class="btn small" data-go="watch">${t('Watchlist')}</button>` });
+  }
   const noKit = players.filter(missingKit);
   if (noKit.length) {
     items.push({ kind: t('No SL kit'), body: html`<span class="line">${noKit.slice(0, 6).map((p) => html`<button class="chipbtn" data-player="${p.id}">${mark(p.team)}SQ ${p.squad} ${p.name}</button>`)}${noKit.length > 6 ? html`<span class="sub xs">${t('+{n} more', { n: noKit.length - 6 })}</span>` : ''}</span><span class="sub xs">${t('{count} without the squad leader kit', { count: plural(noKit.length, 'squad leader') })}</span>`, side: '' });
@@ -58,7 +64,7 @@ function attention() {
   if (loose.length) items.push({ kind: t('No squad'), body: html`<span class="line"><b>${t('{count} without a squad', { count: plural(loose.length, 'player') })}</b></span>`, side: html`<button class="btn small" data-go="players">${t('Show')}</button>` });
   return section(t('Needs attention'), items.length
     ? html`<ul class="attention">${items.map((i) => html`<li><span class="tag ${i.strong ? 'solid' : ''}">${i.kind}</span><span class="what">${i.body}</span><span class="act">${i.side}</span></li>`)}</ul>`
-    : html`<p class="calm">${icon('check', 20)}${t('Nothing needs you right now. Admin calls in chat, repeated teamkills and squad problems show up here.')}</p>`);
+    : html`<p class="calm">${icon('check', 20)}${t('Nothing needs you right now. Admin calls in chat, repeated teamkills, watched players and squad problems show up here.')}</p>`);
 }
 
 // Author: Miabeyefendi
@@ -80,6 +86,9 @@ function quickActions() {
     button(t('Set next layer'), html`data-go="map"`, 'map.next'),
     button(shuffle?.pending ? t('Cancel shuffle') : t('Shuffle at round end'), html`data-quick="${shuffle?.pending ? 'cancel' : 'now'}" ${off(!shuffle)}`, 'shuffle.round'),
     button(t('Unlock teams'), html`data-quick="unlock" ${off(!shuffle)}`, 'shuffle.round'),
+    S.state.server.recording
+      ? button(html`${icon('rec', 12)}${t('Stop recording')}`, html`data-record="stop"`, 'demo.record', 'recbtn')
+      : button(html`${icon('rec', 12)}${t('Record this match')}`, html`data-record="start"`, 'demo.record'),
     button(t('Restart match'), html`data-act="restartMatch"`, 'match.control'),
     button(t('End match'), html`data-act="endMatch"`, 'match.control', 'red')
   ].filter(Boolean);
@@ -136,6 +145,10 @@ export default {
       }
       const reply = e.target.closest('[data-reply]');
       if (reply) messagePlayer(reply.dataset.reply);
+      const record = e.target.closest('[data-record]');
+      if (record?.dataset.record === 'start') {
+        ask({ title: t('Record this match?'), text: t('The game server writes a demo file of the match into its own folder, for evidence. It stops by itself when the match ends.'), ok: t('Start recording'), run: () => post('demoStart') });
+      } else if (record) ask({ title: t('Stop the recording?'), text: t('The demo file stays on the game server.'), ok: t('Stop recording'), run: () => post('demoStop') });
     });
   },
   open() { this.render(); },

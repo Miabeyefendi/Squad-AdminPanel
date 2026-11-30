@@ -17,6 +17,8 @@ const TABLE = [
   ['account.self', 0, 'Basics', 'Change own name and password'],
   ['chat.view', 10, 'Logs', 'Read chat'],
   ['kills.view', 10, 'Logs', 'Read kill and teamkill logs'],
+  ['matches.view', 10, 'Logs', 'Read match history and player stats'],
+  ['flags.manage', 20, 'Players', 'Add and remove players on the watchlist'],
   ['notes.view', 15, 'Players', 'Read player notes and history'],
   ['notes.add', 15, 'Players', 'Add player notes'],
   ['warn', 20, 'Players', 'Warn'],
@@ -30,6 +32,7 @@ const TABLE = [
   ['shuffle.round', 40, 'Smart Shuffle', 'This round: shuffle, cancel, preview, unlock'],
   ['ban.short', 50, 'Bans', 'Ban for 1 hour or 1 day'],
   ['map.next', 50, 'Map and match', 'Set the next layer'],
+  ['demo.record', 50, 'Map and match', 'Start and stop a recording of the match'],
   ['rules.view', 50, 'Rules', 'See automatic rules'],
   ['log.admin', 55, 'Logs', 'Read the admin action log'],
   ['ban.long', 60, 'Bans', 'Ban for 7 or 30 days'],
@@ -52,7 +55,7 @@ const TABLE = [
   ['owner.transfer', 100, 'Server owner only', 'Hand over server ownership'],
   ['data.manage', 100, 'Server owner only', 'Delete records and set how long they are kept'],
   ['server.password', 100, 'Server owner only', 'Server password'],
-  ['notify.manage', 100, 'Server owner only', 'Discord notices']
+  ['notify.manage', 100, 'Server owner only', 'Integrations: Discord and Community Ban List']
 ];
 
 // Author: Miabeyefendi
@@ -79,7 +82,7 @@ const classB = IDS.filter((id) => PERMISSIONS[id].class === 'B');
 export const RANK_DEFAULTS = Object.freeze({
   admin: [...classB, ...IDS.filter((id) => PERMISSIONS[id].class === 'C'), ...pick('map.now', 'match.control', 'rules.edit', 'shuffle.settings', 'messages.schedule')],
   senior: [...classB, ...pick('ban.short', 'map.next', 'rules.view')],
-  junior: pick('chat.view', 'kills.view', 'notes.view', 'notes.add', 'warn')
+  junior: pick('chat.view', 'kills.view', 'matches.view', 'notes.view', 'notes.add', 'warn')
 });
 
 // What a rank gets by default, keeping only what that rank may hold.

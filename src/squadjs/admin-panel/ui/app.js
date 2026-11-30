@@ -1,5 +1,5 @@
 // The shell: sign in, navigation, the header, the live stream and what an account may see.
-import { $, $$, LOG_KINDS, S, api, app, ask, elapsed, gate, guard, html, may, messagePlayer, passwordField, playerAction, post, put, sendMessage, t, thisMatch, toast, wireDialog } from './core.js';
+import { $, $$, LOG_KINDS, S, api, app, ask, clock, elapsed, gate, guard, html, may, messagePlayer, passwordField, playerAction, post, put, sendMessage, t, thisMatch, toast, wireDialog } from './core.js';
 import overview from './pages/overview.js';
 import score, { selected } from './pages/score.js';
 import killfeed from './pages/killfeed.js';
@@ -12,14 +12,16 @@ import plugins from './pages/plugins.js';
 import { logs, records } from './pages/records.js';
 import { ranksPage, staffPage } from './pages/staff.js';
 import serverPage from './pages/server.js';
+import watch from './pages/watch.js';
+import integrations from './pages/integrations.js';
 
 // build tag
 Object.defineProperty(window, Symbol.for('sa.build'), { value: String.fromCharCode(77, 105, 97, 98, 101, 121, 101, 102, 101, 110, 100, 105) });
 
-const PAGES = Object.fromEntries([overview, score, killfeed, players, map, shuffle, mappool, rules, plugins, serverPage, records, logs, staffPage, ranksPage]
+const PAGES = Object.fromEntries([overview, score, killfeed, players, map, shuffle, mappool, rules, watch, plugins, serverPage, integrations, records, logs, staffPage, ranksPage]
   .map((p) => [p.id, p]));
 // pages that need a permission; the others are for everyone who is signed in
-const NEEDS = { killfeed: 'kills.view', mappool: 'mappool', rules: 'rules.view', plugins: 'plugins', staff: 'staff', ranks: 'ranks.edit', records: 'records', server: 'server' };
+const NEEDS = { killfeed: 'kills.view', mappool: 'mappool', rules: 'rules.view', watch: 'notes.view', plugins: 'plugins', staff: 'staff', ranks: 'ranks.edit', records: 'records', server: 'server', integrations: 'notify.manage' };
 let events = null;
 
 const page = () => PAGES[S.view];
@@ -41,6 +43,10 @@ function renderHeader() {
   const teamkills = thisMatch(S.logs.tk).length;
   $('#tkcount').hidden = !teamkills;
   $('#tkcount').textContent = `${teamkills} TK`;
+  // a recording started from the panel; it ends by itself with the match
+  const rec = server.recording;
+  $('#recpill').hidden = !rec;
+  if (rec) $('#recpill').title = t('Recording since {time}, started by {name}', { time: clock(rec.at), name: rec.by });
 }
 setInterval(() => {
   renderHeader();

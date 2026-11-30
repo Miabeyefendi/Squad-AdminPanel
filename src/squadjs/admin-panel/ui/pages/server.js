@@ -1,12 +1,11 @@
-// The server itself: limits and password, announcements the panel sends, and Discord notices.
+// The server itself: limits and password, and the announcements the panel sends. Discord is on Integrations.
 // Only the parts the account may change come from the panel; the others are not drawn.
-import { $, $$, LOCALE, api, ask, confirmField, guard, html, passwordField, post, put, stamp, t, toast } from '../core.js';
+import { $, $$, api, ask, confirmField, guard, html, passwordField, post, put, t, toast } from '../core.js';
 
 let data = null;
 let part = null; // the part shown on the right
 let items = []; // announcements as they are on screen
 
-const NOTICES = [['ban', t('Bans')], ['kick', t('Kicks')], ['call', t('!admin calls in chat')], ['warn', t('Warnings')], ['teamkill', t('A player reaching the teamkill limit')], ['match', t('Map changes, match ended or restarted')]];
 const WHEN = [['every', t('Every few minutes')], ['matchStart', t('After a match starts')]];
 
 const limitRow = (kind, id, name, help, range) => html`<form class="optrow" data-form="${kind}"><label class="optlabel" for="${id}"><b>${name}</b><span class="sub xs">${help}</span></label><span class="line nowrap"><input id="${id}" class="field mono short" type="number" name="value" ${range} required><button class="btn">${t('Set')}</button></span></form>`;
@@ -36,29 +35,11 @@ function announcements() {
 }
 
 // made by miabeyefendi
-function discord() {
-  const n = data.notify;
-  return html`<div class="tile"><div class="stack2"><h2>${t('Discord notices')}</h2><span class="sub xs">${t('One way only: nothing in Discord can control the server. When on, player names and the text of !admin calls go to your Discord channel. IP addresses, sign ins and admin notes are never sent.')}</span></div>
-    ${n.problem ? html`<span class="tag warnish wrapany" role="alert">${t(n.problem)}</span>` : ''}
-    <form data-form="notify" class="stack16" novalidate autocomplete="off">
-      <label class="tick"><input type="checkbox" name="enabled" ${n.enabled ? html`checked` : ''}><b>${t('Send notices to Discord')}</b></label>
-      <div class="ruleform">
-        <label class="wide">${t('Webhook address')}<input class="field" type="password" name="url" autocomplete="new-password" placeholder="${n.set ? t('Saved, ends in {tail}. Type to replace.', { tail: n.tail }) : 'https://discord.com/api/webhooks/…'}"></label>
-        <label>${t('Role ID to ping on !admin (optional)')}<input class="field mono" name="roleId" inputmode="numeric" value="${n.roleId}"></label>
-        <label>${t('Teamkill limit for a notice')}<input class="field mono" type="number" name="tkAt" min="1" max="100" value="${n.tkAt}"></label>
-      </div>
-      <fieldset><legend>${t('What to send')}</legend><div class="picks">${NOTICES.map(([k, label]) => html`<label><input type="checkbox" name="event" value="${k}" ${n.events[k] ? html`checked` : ''}>${label}</label>`)}</div></fieldset>
-      <div class="line"><button class="btn pri">${t('Save…')}</button>${n.set ? html`<button type="button" class="btn" data-test>${t('Send a test message')}</button><button type="button" class="btn ghost" data-forget>${t('Delete the address')}</button>` : ''}
-        <span class="sub xs">${n.lastSent ? t('Last sent {time}', { time: stamp(n.lastSent) }) : ''}${n.dropped ? ` · ${t('Not delivered: {n}', { n: n.dropped.toLocaleString(LOCALE) })}` : ''}</span></div>
-    </form></div>`;
-}
-
 // id, name, the data it needs, what it draws and the short state shown in the list
 const PARTS = [
   ['limits', t('Player limits'), 'settings', limits, () => data.settings.maxPlayers || ''],
   ['password', t('Server password'), 'password', password, () => ''],
-  ['schedule', t('Automatic announcements'), 'schedule', announcements, () => data.schedule.length],
-  ['discord', t('Discord notices'), 'notify', discord, () => (data.notify.enabled ? t('On') : t('Off'))]
+  ['schedule', t('Automatic announcements'), 'schedule', announcements, () => data.schedule.length]
 ];
 const mine = () => PARTS.filter(([, , key]) => data[key]);
 function sideList() {
@@ -86,22 +67,11 @@ function show(fresh) {
 }
 const change = async (body) => show(await api('/api/server', body));
 
-function notifyChange(form) {
-  const url = form.elements.url.value.trim();
-  return {
-    enabled: form.elements.enabled.checked,
-    ...(url ? { url } : {}),
-    roleId: form.elements.roleId.value.trim(),
-    tkAt: Number(form.elements.tkAt.value),
-    events: Object.fromEntries($$('input[name=event]', form).map((x) => [x.value, x.checked]))
-  };
-}
-
 export default {
   id: 'server',
   title: t('Server'),
   shell: () => html`<div class="navsplit wide-list"><div class="sidelist listcol" id="sv-list" role="tablist" aria-label="${t('Server')}"></div>
-    <div class="stackcol"><div id="sv-limits"></div><div id="sv-password"></div><div id="sv-schedule"></div><div id="sv-discord"></div></div></div>`,
+    <div class="stackcol"><div id="sv-limits"></div><div id="sv-password"></div><div id="sv-schedule"></div></div></div>`,
   wire(root) {
     root.addEventListener('submit', (e) => {
       e.preventDefault();
@@ -110,9 +80,6 @@ export default {
       if (kind === 'schedule') {
         readItems();
         guard(async () => { await change({ op: 'schedule', items }); toast(t('Saved.')); })();
-      } else if (kind === 'notify') {
-        const body = notifyChange(form);
-        ask({ title: t('Save the Discord settings?'), fields: confirmField(), ok: t('Save'), run: (v) => change({ op: 'notify', change: body, confirmPassword: v.confirmPassword }) });
       } else if (kind) {
         const value = Number(form.elements.value.value);
         if (form.elements.value.value === '') return;
@@ -135,16 +102,6 @@ export default {
         readItems();
         items.splice(Number(d.remove), 1);
         render();
-      } else if (d.test !== undefined) {
-        b.disabled = true;
-        try {
-          await change({ op: 'notifyTest' });
-          toast(t('Test message sent.'));
-        } finally {
-          b.disabled = false;
-        }
-      } else if (d.forget !== undefined) {
-        ask({ title: t('Delete the webhook address?'), fields: confirmField(), ok: t('Delete'), danger: true, run: (v) => change({ op: 'notify', change: { enabled: false, url: '' }, confirmPassword: v.confirmPassword }) });
       } else if (d.password === 'set') {
         ask({ title: t('Set the server password?'), text: t('No spaces or quotes, up to 32 characters.'), ok: t('Set'),
           fields: html`${passwordField('serverPassword', t('New server password'), 'new-password')}${confirmField()}`,

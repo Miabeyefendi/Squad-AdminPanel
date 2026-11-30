@@ -19,10 +19,19 @@ const factionId = (side, fallback) => (side ? side.split('+')[0] : fallback || n
 
 // made by miabeyefendi
 export class Tracker {
-  constructor({ server, store, rules, shuffle = null, now = Date.now }) {
-    Object.assign(this, { server, store, rules, shuffle, now });
+  constructor({ server, store, rules, shuffle = null, integrations = null, now = Date.now }) {
+    Object.assign(this, { server, store, rules, shuffle, integrations, now });
     this.stats = new Map();
     this.since = new Map();
+    // this match: who was in it (name and team as last seen), how long, and whether it is saved yet
+    this.roster = new Map();
+    this.played = new Map();
+    this.lastTick = null;
+    this.matchStart = null;
+    this.saved = false;
+    // a demo recording started from the panel: { at, by, name }
+    this.recording = null;
+    this.recordedThisMatch = false;
     this.version = 0;
     this.maps = { current: null, next: null };
     this.tickRate = null;
@@ -41,6 +50,7 @@ export class Tracker {
       PLAYER_CONNECTED: (i) => this.onConnected(i),
       PLAYER_DISCONNECTED: (i) => this.onDisconnected(i),
       NEW_GAME: () => this.onNewGame(),
+      ROUND_ENDED: (i) => this.onRoundEnded(i),
       UPDATED_PLAYER_INFORMATION: () => this.onPlayers(),
       UPDATED_LAYER_INFORMATION: () => this.readMaps(),
       UPDATED_SERVER_INFORMATION: () => this.changed()
@@ -149,7 +159,68 @@ export class Tracker {
 
   onConnected(info) {
     this.store.log('conn', { event: 'Joined', player: info.player?.name || info.eosID, id: info.player?.eosID });
+    if (info.player) this.integrations?.check(info.player);
     this.changed();
+  }
+
+  // ---------- recording ----------
+  setRecording(state) {
+    this.recording = state;
+    if (state) this.recordedThisMatch = true;
+    this.changed();
+  }
+
+  // ---------- match history ----------
+  // The round is over: the scores are final, so the match is saved now, with the winner.
+  onRoundEnded(info) {
+    const team = (side) => (side && ['1', '2'].includes(String(side.team)) ? Number(side.team) : null);
+    const tickets = [null, null];
+    for (const side of [info?.winner, info?.loser]) if (team(side)) tickets[team(side) - 1] = Number(side.tickets) || 0;
+    this.saveMatch({ winner: team(info?.winner), tickets, ended: 'round' });
+  }
+
+  // Saves the match that is running, once. A match changed by an admin before its end has no winner.
+  saveMatch({ winner = null, tickets = null, ended = 'changed' } = {}) {
+    if (this.saved) return null;
+    this.tallyTime();
+    const s = this.server;
+    const start = this.matchStart || (s.matchStartTime ? new Date(s.matchStartTime).getTime() : this.born);
+    const end = this.now();
+    const ids = new Set([...this.roster.keys(), ...this.stats.keys()]);
+    const players = [...ids].map((id) => {
+      const who = this.roster.get(id) || {};
+      const st = this.stats.get(id) || blank();
+      return { id, name: who.name || this.store.player(id).name || id, team: who.team ?? null, ...st, damage: Math.round(st.damage),
+        minutes: Math.round((this.played.get(id) || 0) / 60000) };
+    }).filter((p) => p.minutes > 0 || p.kills || p.deaths || p.revives || p.teamkills);
+    // a match nobody played, or a few seconds of one (a quick map change), is not history
+    if (!players.length || end - start < 120000) return null;
+    const current = this.maps.current;
+    const known = s.currentLayer;
+    const layer = current ? { id: current.layer, name: known?.layerid === current.layer ? known.name : current.layer.replace(/_/g, ' ') }
+      : known ? { id: known.layerid, name: known.name } : { id: null, name: 'Unknown' };
+    const match = {
+      id: `${start}-${end}`, start, end, layer, ended, winner,
+      teams: [1, 2].map((n) => (current?.sides[n - 1] && sideName(current.sides[n - 1])) || known?.teams?.[n - 1]?.faction || null),
+      factions: [0, 1].map((i) => factionId(current?.sides[i], known?.teams?.[i]?.faction)),
+      tickets: tickets || (s.tickets?.length ? [...s.tickets] : [null, null]),
+      recorded: this.recordedThisMatch,
+      teamkills: players.reduce((n, p) => n + p.teamkills, 0),
+      players
+    };
+    this.store.addMatch(match);
+    this.saved = true;
+    return match;
+  }
+
+  // adds the time since the last update to everyone online; a long silence counts as one minute at most
+  tallyTime() {
+    const now = this.now();
+    if (this.lastTick !== null) {
+      const gap = Math.min(now - this.lastTick, 60000);
+      for (const p of this.server.players) this.played.set(p.eosID, (this.played.get(p.eosID) || 0) + gap);
+    }
+    this.lastTick = now;
   }
 
   onDisconnected(info) {
@@ -162,6 +233,15 @@ export class Tracker {
   }
 
   onNewGame() {
+    this.saveMatch();
+    this.saved = false;
+    this.roster.clear();
+    this.played.clear();
+    this.lastTick = null;
+    this.matchStart = this.now();
+    // a demo recording does not carry over into the next match
+    this.recordedThisMatch = false;
+    this.recording = null;
     this.stats.clear();
     if (this.combat.seq) this.lastCombat = this.combat;
     this.combat = this.newCombat();
@@ -173,9 +253,12 @@ export class Tracker {
   onPlayers() {
     const online = new Set(this.server.players.map((p) => p.eosID));
     for (const id of this.since.keys()) if (!online.has(id)) this.since.delete(id);
+    if (!this.saved) this.tallyTime();
     for (const p of this.server.players) {
       if (!this.since.has(p.eosID)) this.since.set(p.eosID, this.now());
       this.store.seen(p.eosID, p.name);
+      if (!this.saved) this.roster.set(p.eosID, { name: p.name, team: p.teamID });
+      this.integrations?.check(p);
     }
     this.store.flush();
     this.changed();
@@ -225,7 +308,8 @@ export class Tracker {
         leader: !!p.isLeader, commander: !!p.isLeader && command.has(`${p.teamID}:${p.squadID}`), role: String(p.role || '').replace(/_\d+$/, '').replace(/_/g, ' '), ...st, damage: Math.round(st.damage),
         admin: !!s.getAdminPermsByAnyID?.(p.eosID),
         minutes: Math.floor((this.now() - (this.since.get(p.eosID) || this.now())) / 60000),
-        notes: record.notes.length, warns: record.warns, kicks: record.kicks, bans: record.bans
+        notes: record.notes.length, warns: record.warns, kicks: record.kicks, bans: record.bans,
+        flag: !!record.flag, cbl: this.integrations?.cbl(p.eosID)?.warn ? this.integrations.cbl(p.eosID).points : null
       };
     });
     const shuffle = this.shuffle ? this.shuffle.current() : s.plugins.find((p) => p.constructor.name === 'SmartShuffle');
@@ -234,6 +318,7 @@ export class Tracker {
     return {
       server: {
         tickRate: this.tickRate,
+        recording: this.recording ? { at: this.recording.at, by: this.recording.by } : null,
         factions: [0, 1].map((i) => factionId(this.maps.current?.sides[i], s.currentLayer?.teams?.[i]?.faction)),
         nextFactions: [0, 1].map((i) => factionId(this.maps.next?.sides[i])),
         name: s.serverName || 'Squad server', players: players.length, maxPlayers: s.maxPlayers || 100,

@@ -2,7 +2,7 @@
 
 # 📖 Squad Admin Panel Rehberi
 
-**v1.3.0 · Son güncelleme 2026-11-28**
+**v1.4.0 · Son güncelleme 2026-11-28**
 
 [English](./SETUP.md) · **Türkçe**
 
@@ -136,7 +136,7 @@ Takılırsan: [SquadJS'in resmi kurulum belgesi](https://github.com/Team-Silver-
 
 ### Adım 3: Panel dosyalarını kopyala
 
-1. [Panelin son sürüm sayfasından](https://github.com/Miabeyefendi/Squad-AdminPanel/releases/latest) `Squad-AdminPanel-v1.3.0.zip` dosyasını indir.
+1. [Panelin son sürüm sayfasından](https://github.com/Miabeyefendi/Squad-AdminPanel/releases/latest) `Squad-AdminPanel-v1.4.0.zip` dosyasını indir.
 2. Zip'i aç. İçinde **iki şey** var: `admin-panel.js` dosyası ve `admin-panel` klasörü.
 3. İkisini birden şuraya kopyala: `C:\SquadJS\squad-server\plugins\`
 
@@ -152,7 +152,7 @@ C:\SquadJS\squad-server\plugins\
 └── (SquadJS'in kendi eklentileri)
 ```
 
-**Yanlış:** `plugins\Squad-AdminPanel-v1.3.0\admin-panel.js` (araya fazladan klasör girmiş, o klasörü kaldır, içindekileri `plugins` içine taşı).
+**Yanlış:** `plugins\Squad-AdminPanel-v1.4.0\admin-panel.js` (araya fazladan klasör girmiş, o klasörü kaldır, içindekileri `plugins` içine taşı).
 
 ---
 
@@ -474,7 +474,7 @@ Hayır. SquadJS hangi bilgisayardaysa o açık olmalı. Sürekli çalışsın is
 
 - **Dil:** sağ üstteki bayrağa tıkla. Seçim o tarayıcıda saklanır.
 - **Duyuru:** **Server** sayfasını aç, mesaj ekle, ne zaman gideceğini seç, **Save announcements**.
-- **Discord:** Discord'da kanal ayarları, **Entegrasyonlar**, **Webhook'lar** yolundan bir webhook oluştur ve adresini kopyala. **Server** sayfasına yapıştır, **Send notices to Discord** kutusunu işaretle, kaydet, **Send a test message**. Bunu yalnızca sunucu sahibi yapabilir. Adresi parola gibi sakla.
+- **Discord:** Discord'da kanal ayarları, **Entegrasyonlar**, **Webhook'lar** yolundan bir webhook oluştur ve adresini kopyala. **Integrations** (Bağlantılar) sayfasına yapıştır, **Send notices to Discord** kutusunu işaretle, kaydet, **Send a test message**. Bunu yalnızca sunucu sahibi yapabilir. Adresi parola gibi sakla.
 - **Sunucu parolası:** SquadJS `config.json` içinde `logger.verboseness.RCON` 2 ya da üstüyse panel parolayı değiştirmez, çünkü SquadJS parolayı konsola yazar.
 
 ---
@@ -502,6 +502,17 @@ Hayır. SquadJS hangi bilgisayardaysa o açık olmalı. Sürekli çalışsın is
 - Sayfadaki sayılar [Squad-MapPool](https://github.com/Miabeyefendi/Squad-MapPool) simülasyonundan gelir, canlı sunucudan değil.
 
 <div align="center"><img src="../screenshots/mappool-weekly-dark.png" width="92%" alt="Kullanımda olan haftalık pool ve sonraki değişim tarihi"></div>
+
+---
+
+## Ban ve işaretler, maç geçmişi, kayıt ve bağlantılar (1.4.0)
+
+- **Menü:** sayfalar Canlı, Maç, Denetim, Geçmiş, Sunucu, API ile çalışanlar ve Erişim başlıklarında toplandı. Her şeyin tek bir yeri var.
+- **Ban ve işaretler** her oyuncunun şu anki durumunu gösterir: süren ya da bitmiş ban, sebebiyle izleme listesi, uyarı, kick ve ban sayıları ve son üç sebep. Bir oyuncuyu kartından izleme listesine ekle (**İzleme listesine ekle**). İzlenen oyuncuların adının yanında her yerde göz işareti olur ve sunucudayken **Needs attention** bölümünde görünürler. Oyuncuya söylenmez. Yetki: **Add and remove players on the watchlist**; listeyi okumak için oyuncu notlarını okuma yetkisi gerekir.
+- **Kayıtlar** geçmiştir: gün gün **Neler oldu**, kayıtlı maçlardan **Oyuncu istatistikleri** ve biten her maçla **Maça göre**. Bir maça basınca iki takım ve teamkill'leri açılır. Maç round bitince kaydedilir; harita bitmeden değişirse kazanansız kaydedilir; 2 dakikadan kısa maç kaydedilmez. En fazla 1000 maç saklanır. Yetki: **Read match history and player stats**.
+- **Maç kaydı:** genel bakıştaki hızlı işlemlerde **Bu maçı kaydet** oyun sunucusunda demo kaydı başlatır (`AdminDemoRec`, Squad 10.6 ve sonrası), üstte REC işareti çıkar. Dosyayı panel değil oyun kendi klasörüne yazar. Yetki: **Start and stop a recording of the match**. Gerçek sunucuda henüz denenmedi.
+- **Bağlantılar** (API ile çalışanlar altında) dış servisleri toplar. **Discord bildirimleri** Sunucu sayfasından buraya taşındı; kayıtlı adres yerinde kalır. **Community Ban List** varsayılan olarak kapalıdır; açılınca giren her oyuncunun Steam ID'si (Steam ID'si olmayanların Epic ID'si) communitybanlist.com'a gönderilir, cevap yalnızca bellekte tutulur. Uyarı seviyesine ulaşan oyuncular CBL işareti alır. İkisi de sunucu sahibinin **Integrations** yetkisini ister.
+- **1.3.0'dan güncellerken:** rütbe varsayılanlarını daha önce değiştirdiysen yeni yetkiler onlara kendiliğinden eklenmez. **Rütbeler** sayfasından işaretle.
 
 ---
 

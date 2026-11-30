@@ -62,10 +62,12 @@ export const app = { show: () => {}, signedOut: () => {}, mustChange: () => {}, 
 
 // "ban" means any kind of ban, "staff" any right to look after accounts
 const ANY = { mappool: ['mappool.manage', 'map.next'], ban: ['ban.short', 'ban.long', 'ban.perm'], staff: ['staff.admins', 'staff.manage', 'perm.grant'],
-  message: ['broadcast', 'message.group'], records: ['notes.view', 'data.manage'],
-  server: ['messages.schedule', 'server.settings', 'server.password', 'notify.manage'],
-  // the heading over Staff, Ranks and Server
-  access: ['staff.admins', 'staff.manage', 'perm.grant', 'ranks.edit', 'messages.schedule', 'server.settings', 'server.password', 'notify.manage'] };
+  message: ['broadcast', 'message.group'], records: ['notes.view', 'data.manage', 'matches.view'],
+  server: ['messages.schedule', 'server.settings', 'server.password'],
+  // the headings of the menu: a heading shows when the account may open something under it
+  moderation: ['rules.view', 'notes.view'], history: ['view.live'],
+  servergroup: ['messages.schedule', 'server.settings', 'server.password', 'plugins'],
+  access: ['staff.admins', 'staff.manage', 'perm.grant', 'ranks.edit'] };
 export const may = (what) => !!S.me && (ANY[what] || [what]).some((id) => S.me.can.includes(id));
 // a teamkill reads "(squad) Name tk (squad) Name", the names in their team's colour
 export const fighter = (id, name, team, squad) => {
@@ -137,7 +139,9 @@ export function matches(p, query) {
 
 export const mark = (team) => html`<span class="tm ${team === 1 ? 't1' : 't2'}" aria-hidden="true"></span>`;
 // commander yellow, squad leader green; the badge says it too, so colour is not the only sign
-export const rankBadge = (p) => (p.commander ? html`<span class="cmd" title="${t('Commander')}">CMD</span>` : p.leader ? html`<span class="sl" title="${t('Squad leader')}">SL</span>` : '');
+// a player on the watchlist, or with many points on the Community Ban List, carries a small mark everywhere
+export const watchMarks = (p) => html`${p.flag ? html`<span class="wmark" title="${t('On the watchlist')}" aria-label="${t('On the watchlist')}">${icon('eye', 13)}</span>` : ''}${p.cbl ? html`<span class="cblmark" title="${t('Community Ban List: {n} points', { n: p.cbl })}">CBL</span>` : ''}`;
+export const rankBadge = (p) => html`${watchMarks(p)}${p.commander ? html`<span class="cmd" title="${t('Commander')}">CMD</span>` : p.leader ? html`<span class="sl" title="${t('Squad leader')}">SL</span>` : ''}`;
 export const nameClass = (p) => (p.commander ? 'n-cmd' : p.leader ? 'n-sl' : '');
 export const squadTag = (p) => (p.squad === null ? html`<span class="sqn none" title="${t('No squad')}">-</span>` : html`<span class="sqn" title="${squadText(p)}">${p.squad}</span>`);
 
@@ -145,7 +149,9 @@ const ICONS = {
   warn: '<path d="M12 3l10 18H2zM12 10v5M12 18h.01"/>',
   reply: '<path d="M9 7L4 12l5 5M4 12h10a6 6 0 016 6v1"/>',
   check: '<path d="M4 12l5 5L20 6"/>',
-  search: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/>'
+  search: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/>',
+  eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  rec: '<circle cx="12" cy="12" r="6" fill="currentColor" stroke="none"/>'
 };
 export const icon = (name, size = 16) => new Safe(`<svg class="ic" aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[name]}</svg>`);
 

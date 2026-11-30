@@ -37,9 +37,9 @@
 ## 🎬 See it in action
 
 <div align="center">
-  <img src="./screenshots/demo.gif" width="92%" alt="Animated tour of Squad Admin Panel: overview, scoreboard, kill feed, squads and chat, player card, map control, Smart Shuffle, Smart Map Pool, plugins, staff and records">
+  <img src="./screenshots/demo.gif" width="92%" alt="Animated tour of Squad Admin Panel: overview, scoreboard, kill feed, squads and chat, player card, map control, Smart Shuffle, Smart Map Pool, bans and flags, match history, plugins, staff and records">
   <br/>
-  <sub><b>A tour of the panel</b> · twelve screens, demo data</sub>
+  <sub><b>A tour of the panel</b> · fourteen screens, demo data</sub>
 </div>
 
 ---
@@ -58,7 +58,11 @@
 - **Player records and logs** - warnings, kicks, bans and notes that survive restarts, plus chat, kill, teamkill, admin and join logs with CSV export
 - **Automatic rules** - teamkills, players without a squad, squad leaders without the SL kit, small locked squads, chat and name filters, all off by default
 - **SquadJS plugin manager** - switch other plugins on and off and edit their settings from the browser
-- **Server page** - player limit, queue limit and server password, automatic announcements, and one way Discord notices (bans, kicks, `!admin` calls), off by default
+- **Server page** - player limit, queue limit and server password, and automatic announcements
+- **Bans & flags** - where each player stands at a glance: a ban that still runs or has ended, the watchlist with its reason, warning, kick and ban counts and the last three reasons. Watched players carry a mark everywhere and show up on the overview when they join
+- **Match history and player stats** - every finished match with its winner, tickets and both teams' numbers; kills, deaths, revives and hours per player over the stored matches
+- **Match recording** - start and stop a demo recording of the match from the overview, as evidence against cheaters (Squad 10.6 or later); a REC mark shows while it runs
+- **Integrations** - outside services in one place, all off by default and each saying what it sends: one way Discord notices and the [Community Ban List](https://communitybanlist.com/) check for players who join
 - **Players who just left** - the last 30 minutes with their teamkills and record, so they can still be banned; demote a commander or disband a squad with a button
 - **Five languages** - English, Türkçe, Deutsch, Русский and 中文, picked with a flag at the top right; plugin setting names stay as the plugins write them
 - **Self-hosted** - no account, no cloud service, no extra npm packages; encrypted data and brute force protection
@@ -83,7 +87,7 @@
 
 ### Install
 
-1. Download `Squad-AdminPanel-v1.3.0.zip` from the [releases page](https://github.com/Miabeyefendi/Squad-AdminPanel/releases/latest).
+1. Download `Squad-AdminPanel-v1.4.0.zip` from the [releases page](https://github.com/Miabeyefendi/Squad-AdminPanel/releases/latest).
 2. Extract `admin-panel.js` and the `admin-panel` folder into `squad-server/plugins/` of SquadJS.
 3. Add this line to the `plugins` list in `config.json`:
 
@@ -98,12 +102,12 @@ First time with SquadJS? The [tutorial](./docs/SETUP.md#-installation) starts fr
 <details>
 <summary><b>About the release file</b></summary>
 
-The zip is a plain copy of `src/squadjs/` (tag `v1.3.0`) from this repository with `LICENSE` and `NOTICE` added inside `admin-panel/`. Nothing is compiled, minified or bundled.
+The zip is a plain copy of `src/squadjs/` (tag `v1.4.0`) from this repository with `LICENSE` and `NOTICE` added inside `admin-panel/`. Nothing is compiled, minified or bundled.
 
-`Squad-AdminPanel-v1.3.0.zip` SHA-256:
+`Squad-AdminPanel-v1.4.0.zip` SHA-256:
 
 ```
-4bab7d46f0701e2b44caf9d24f8aa27a7f7653a6640cfc1fcc2efe9a7d4e36d9
+9a7291bac8ac494f5db5ad07c3dfbced4509056a6d88dc3fc04bb39ee4bd59b4
 ```
 
 </details>
@@ -193,6 +197,10 @@ Names and numbers come from the built-in demo. The map and faction pictures in t
   <td align="center" width="50%"><img src="./screenshots/mappool-dark.png" width="100%" alt="Smart Map Pool: the list of vote pools next to the pool in use with its simulation numbers and layers"/><br/><sub><b>Smart Map Pool</b> · one pool in use, your files remembered</sub></td>
   <td align="center" width="50%"><img src="./screenshots/mappool-weekly-dark.png" width="100%" alt="A weekly pool in use: week 1 of 4, the next change date and the switch for changing every 7 days"/><br/><sub><b>Weekly pools</b> · the week changes by itself</sub></td>
 </tr>
+<tr>
+  <td align="center" width="50%"><img src="./screenshots/bans-flags-dark.png" width="100%" alt="Bans and flags: each player with a ban, the watchlist reason, counts and the last three reasons"/><br/><sub><b>Bans &amp; flags</b> · where each player stands</sub></td>
+  <td align="center" width="50%"><img src="./screenshots/match-history-dark.png" width="100%" alt="Match history: finished matches with winner and tickets, one opened with both teams"/><br/><sub><b>Match history</b> · every finished match</sub></td>
+</tr>
 </table>
 
 ---
@@ -249,7 +257,7 @@ Yes, the daily ones: kick, ban, warn, broadcast, move team, remove from squad, c
 <details>
 <summary><b>Do I need BattleMetrics or another RCON service?</b></summary>
 
-No. The panel runs on your own server and talks to the game through SquadJS. It is not a copy of any paid service: for example it has no ban lists shared between communities.
+No. The panel runs on your own server and talks to the game through SquadJS. It is not a copy of any paid service. It can check joining players against the public [Community Ban List](https://communitybanlist.com/) (off by default), but it does not share your bans with anyone.
 
 </details>
 
@@ -295,7 +303,7 @@ Yes. Pick a weekly pool in **Smart Map Pool**: **Change the week by itself, ever
 <details>
 <summary><b>What is still untested?</b></summary>
 
-Warn, kick, ban, move team and remove from squad have not run against a real player. Disbanding a squad (locked squad rule) has not run on a real server. Damage numbers have not been checked against a real match log. New in 1.1.0 and not yet run on a real game server: demoting a commander, disbanding a squad by button, banning a player who left, the player and queue limits and the server password. No message has been sent to a real Discord channel. New in 1.2.0: the Kill Feed has only seen an emulated game log, so weapon names and its numbers still have to be compared with a real match; the two reminder buttons have not reached real players. New in 1.3.0: Smart Map Pool has written to a made up `ServerConfig` folder only. It has not been checked whether Squad reads the new files while the server runs or only after a restart.
+Warn, kick, ban, move team and remove from squad have not run against a real player. Disbanding a squad (locked squad rule) has not run on a real server. Damage numbers have not been checked against a real match log. New in 1.1.0 and not yet run on a real game server: demoting a commander, disbanding a squad by button, banning a player who left, the player and queue limits and the server password. No message has been sent to a real Discord channel. New in 1.2.0: the Kill Feed has only seen an emulated game log, so weapon names and its numbers still have to be compared with a real match; the two reminder buttons have not reached real players. New in 1.3.0: Smart Map Pool has written to a made up `ServerConfig` folder only. It has not been checked whether Squad reads the new files while the server runs or only after a restart. New in 1.4.0: the match recording buttons have not run on a real server (the command, where the game writes the file and whether it stops at the end of the match), match history has not seen a real round end, and the Community Ban List check has only answered made up questions.
 
 </details>
 

@@ -2,7 +2,7 @@
 
 # 📖 Squad Admin Panel Setup Guide
 
-**v1.3.0 · Last updated 2026-11-28**
+**v1.4.0 · Last updated 2026-11-28**
 
 **English** · [Türkçe](./KURULUM_TR.md)
 
@@ -341,7 +341,7 @@ Only if SquadJS runs somewhere else. For 24/7, run SquadJS on a server as a serv
 
 - **Language:** click the flag at the top right. The choice is kept in that browser.
 - **Announcements:** open **Server**, add a message, choose when it is sent, then **Save announcements**.
-- **Discord:** in Discord open the channel settings, **Integrations**, **Webhooks**, create one and copy its address. Paste it on the **Server** page, tick **Send notices to Discord**, save, then **Send a test message**. Only the server owner can do this. Treat the address like a password.
+- **Discord:** in Discord open the channel settings, **Integrations**, **Webhooks**, create one and copy its address. Paste it on the **Integrations** page, tick **Send notices to Discord**, save, then **Send a test message**. Only the server owner can do this. Treat the address like a password.
 - **Server password:** the panel refuses to set it when `logger.verboseness.RCON` in the SquadJS `config.json` is 2 or higher, because SquadJS would print the password.
 
 ---
@@ -369,6 +369,17 @@ Only if SquadJS runs somewhere else. For 24/7, run SquadJS on a server as a serv
 - The numbers on the page come from a simulation in [Squad-MapPool](https://github.com/Miabeyefendi/Squad-MapPool), not from a live server.
 
 <div align="center"><img src="../screenshots/mappool-weekly-dark.png" width="92%" alt="A weekly pool in use with the next change date"></div>
+
+---
+
+## Bans & flags, match history, recording and integrations (1.4.0)
+
+- **Menu:** the pages are grouped as Live, Match, Moderation, History, Server, Needs API and Access. Each thing has one place.
+- **Bans & flags** shows where each player stands now: a ban that still runs or has ended, the watchlist with its reason, warning, kick and ban counts and the last three reasons. Put a player on the watchlist from their card (**Add to watchlist**). Watched players carry an eye mark everywhere and show up under **Needs attention** when they are on the server. The player is not told. Right: **Add and remove players on the watchlist**; reading it needs the right to read player notes.
+- **Records** is the history: **What happened** day by day, **Player stats** over the stored matches, and **By match** with every finished match. Press a match to see both teams and its teamkills. A match is saved when the round ends, or without a winner when the map is changed before the end; a match shorter than 2 minutes is not saved. Up to 1000 matches are kept. Right: **Read match history and player stats**.
+- **Match recording:** **Record this match** in the quick actions on the overview starts a demo recording on the game server (`AdminDemoRec`, Squad 10.6 or later) and a REC mark shows at the top. The file is written by the game, in its own folder, not by the panel. Right: **Start and stop a recording of the match**. Not yet tried on a real server.
+- **Integrations** (under Needs API) holds the outside services. **Discord notices** moved here from the Server page; the saved address stays. **Community Ban List** is off by default; when on, the Steam ID (the Epic ID for players without one) of each player who joins is sent to communitybanlist.com and the answer is kept in memory only. Players at or above the warning level get a CBL mark. Both need the server owner's right **Integrations**.
+- **Updating from 1.3.0:** if you changed the rank defaults before, the new rights are not added to them by themselves. Tick them on the **Ranks** page.
 
 ---
 

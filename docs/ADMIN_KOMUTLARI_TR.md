@@ -52,6 +52,8 @@ Sözdizimi ve yetkiler Squad Wiki'nin [Server Administration](https://squad.fand
 | `AdminSetNextLayer <Layer>` | Sıradaki haritayı ayarlar | `changemap` | **Map**, Set as next |
 | `AdminEndMatch` | Maçı bitirir | `pause` | **End match** |
 | `AdminRestartMatch` | Maçı yeniden başlatır | `pause` | **Restart match** |
+| `AdminDemoRec <İsim>` | Oyun sunucusunda demo kaydı başlatır (Squad 10.6 ve sonrası) | kontrol edilmedi | **Record this match** (gerçek sunucuda denenmedi) |
+| `AdminDemoStop` | Demo kaydını durdurur | kontrol edilmedi | **Stop recording** (gerçek sunucuda denenmedi) |
 | `AdminPauseMatch` / `AdminUnpauseMatch` | Duraklatır, devam ettirir | `pause` | panelde yok |
 
 Layer adı harita, mod ve versiyonun birlikte yazılışıdır: `Narva_RAAS_v1`. Güncel sürümlerde arkasına faction yazılabilir; panelin harita ekranı bu satırı senin yerine kurar.

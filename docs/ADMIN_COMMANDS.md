@@ -52,6 +52,8 @@ Syntax and access levels follow the [Server Administration](https://squad.fandom
 | `AdminSetNextLayer <LayerName>` | Sets the next layer | `changemap` | **Map**, Set as next |
 | `AdminEndMatch` | Ends the match | `pause` | **End match** |
 | `AdminRestartMatch` | Restarts the match | `pause` | **Restart match** |
+| `AdminDemoRec <Name>` | Starts a demo recording on the game server (Squad 10.6 or later) | not checked | **Record this match** (not yet tried on a real server) |
+| `AdminDemoStop` | Stops the demo recording | not checked | **Stop recording** (not yet tried on a real server) |
 | `AdminPauseMatch` / `AdminUnpauseMatch` | Pauses and resumes | `pause` | not in the panel |
 
 A layer name is the map, mode and version together, such as `Narva_RAAS_v1`. On current versions factions can follow it; the panel's map picker builds that line for you.

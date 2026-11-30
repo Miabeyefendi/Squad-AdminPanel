@@ -12,7 +12,7 @@ import { ALL_KINDS, LOG_KINDS } from './store.js';
 
 // the only files of the UI folder that are ever served
 const SCRIPTS = ['app.js', 'core.js', 'art.js', 'i18n.js', ...['overview', 'score', 'killfeed', 'players', 'map', 'shuffle', 'mappool', 'rules', 'plugins',
-  'records', 'staff', 'server'].map((page) => `pages/${page}.js`), ...['common', 'pages', 'server'].map((part) => `lang/${part}.js`)];
+  'records', 'staff', 'server', 'watch', 'integrations'].map((page) => `pages/${page}.js`), ...['common', 'pages', 'server'].map((part) => `lang/${part}.js`)];
 const UI = {
   '/': ['index.html', 'text/html; charset=utf-8'],
   '/style.css': ['style.css', 'text/css; charset=utf-8'],
@@ -45,7 +45,7 @@ const MAX_STREAMS_PER_SESSION = 3;
 const FIRST = ['/api/me', '/api/account', '/api/logout'];
 
 const may = (user, id) => user.perms.has(id);
-const SERVER_PAGE = ['messages.schedule', 'server.settings', 'server.password', 'notify.manage'];
+const SERVER_PAGE = ['messages.schedule', 'server.settings', 'server.password'];
 const mayStaff = (user) => may(user, 'staff.admins') || may(user, 'staff.manage') || may(user, 'perm.grant');
 const whoAmI = (u) => ({ name: u.name, rank: u.rank, rankName: RANKS[u.rank].name, mustChange: u.mustChange,
   defaultPassword: u.defaultPassword, can: [...u.perms] });
@@ -61,7 +61,7 @@ function visibleLog(user, entry) {
 // the live picture, without the player history for those who may not read it
 function visibleState(user, state) {
   if (may(user, 'notes.view')) return state;
-  return { ...state, players: state.players.map((p) => ({ ...p, notes: 0, warns: 0, kicks: 0, bans: 0 })) };
+  return { ...state, players: state.players.map((p) => ({ ...p, notes: 0, warns: 0, kicks: 0, bans: 0, flag: false, cbl: null })) };
 }
 
 function artList(dataDir) {
@@ -77,7 +77,7 @@ function artList(dataDir) {
 // ID2: beyefendi
 // ID: Mia
 export function createPanelServer(deps) {
-  const { auth, actions, tracker, store, rules, shuffle, schedule, notifier, mapPool, configFile, getLayers, restart, options, uiDir, tls } = deps;
+  const { auth, actions, tracker, store, rules, shuffle, schedule, notifier, integrations, mapPool, configFile, getLayers, restart, options, uiDir, tls } = deps;
   const streams = new Set();
   const secure = !!tls || !!options.secureCookie;
   const cookieName = secure ? '__Host-sa_session' : 'sa_session';
@@ -257,31 +257,60 @@ export function createPanelServer(deps) {
     if (may(user, 'server.settings')) page.settings = { maxPlayers: tracker.server.maxPlayers || null };
     if (may(user, 'server.password')) page.password = { blocked: await actions.passwordBlock() };
     if (may(user, 'messages.schedule')) page.schedule = schedule.items;
-    if (may(user, 'notify.manage')) page.notify = notifier.describe();
     return page;
   }
 
   async function serverChange(user, body, ip) {
     const op = String(body.op ?? '');
-    const need = { schedule: 'messages.schedule', notify: 'notify.manage', notifyTest: 'notify.manage', password: 'server.password' };
+    const need = { schedule: 'messages.schedule', password: 'server.password' };
     if (!has(need, op)) fail('Unknown change.');
     if (!may(user, need[op])) fail('You do not have permission for this.', 403);
     if (op === 'schedule') {
       const items = schedule.save(body.items);
       audit(user.name, 'Announcements', `${items.filter((i) => i.enabled).length} on, ${items.length} saved`);
-    } else if (op === 'notify') {
-      await auth.confirm(user, body.confirmPassword, ip);
-      const saved = notifier.save(body.change);
-      // the address itself is never written down
-      audit(user.name, 'Discord notices', saved.enabled ? 'on' : 'off', body.change?.url === undefined ? '' : 'address changed');
-    } else if (op === 'notifyTest') {
-      await notifier.test();
     } else {
       await auth.confirm(user, body.confirmPassword, ip);
       await actions.setPassword(user, body.password);
     }
     return serverPage(user);
   }
+
+  // every outside service in one place; only the server owner by default
+  const integrationsPage = () => ({ notify: notifier.describe(), ...integrations.describe() });
+  async function integrationsChange(user, body, ip) {
+    const op = String(body.op ?? '');
+    if (op === 'notify') {
+      await auth.confirm(user, body.confirmPassword, ip);
+      const saved = notifier.save(body.change);
+      // the address itself is never written down
+      audit(user.name, 'Discord notices', saved.enabled ? 'on' : 'off', body.change?.url === undefined ? '' : 'address changed');
+    } else if (op === 'notifyTest') {
+      await notifier.test();
+    } else if (op === 'cbl') {
+      await auth.confirm(user, body.confirmPassword, ip);
+      const saved = integrations.save({ cbl: body.change });
+      audit(user.name, 'Community Ban List', saved.cbl.enabled ? 'on' : 'off', `warn from ${saved.cbl.threshold} points`);
+      if (saved.cbl.enabled) for (const p of tracker.server.players) integrations.check(p);
+      tracker.changed();
+    } else if (op === 'cblTest') {
+      await integrations.test();
+    } else fail('Unknown change.');
+    return integrationsPage();
+  }
+
+  // a finished match with its teamkills, read back from the log of that time
+  function matchPage(user, id) {
+    const match = store.match(String(id || ''));
+    if (!match) fail('That match is not in the history.', 404);
+    const teamkills = may(user, 'kills.view') ? store.range('tk', match.start, match.end + 1, 500) : [];
+    return { ...match, teamkills };
+  }
+
+  // Bans & flags: where each player with something on record stands now
+  const moderationPage = () => {
+    const online = new Set(tracker.server.players.map((p) => p.eosID));
+    return store.moderation().map((w) => ({ ...w, online: online.has(w.id), cbl: integrations.cbl(w.id) }));
+  };
 
   const maySeePool = (user) => may(user, 'mappool.manage') || may(user, 'map.next');
   // the folder's path is shown to those who may change what is in it
@@ -429,12 +458,24 @@ export function createPanelServer(deps) {
         return res.end(fs.readFileSync(file));
       }
       if (where === '/api/records/players') {
-        return may(user, 'notes.view') ? send(res, 200, store.search(url.searchParams.get('q'))) : denied();
+        if (!may(user, 'notes.view') && !may(user, 'matches.view')) return denied();
+        // each part only for those who may read it
+        return send(res, 200, store.search(url.searchParams.get('q')).map((p) => ({ ...p,
+          ...(may(user, 'notes.view') ? {} : { warns: 0, kicks: 0, bans: 0, notes: 0, flag: false }),
+          ...(may(user, 'matches.view') ? {} : { totals: null }) })));
       }
+      if (where === '/api/records/matches') {
+        return may(user, 'matches.view') ? send(res, 200, store.matchList({ ...askedPeriod(url), query: url.searchParams.get('q') })) : denied();
+      }
+      if (where === '/api/records/match') return may(user, 'matches.view') ? send(res, 200, matchPage(user, url.searchParams.get('id'))) : denied();
+      if (where === '/api/moderation') return may(user, 'notes.view') ? send(res, 200, moderationPage()) : denied();
+      if (where === '/api/integrations') return may(user, 'notify.manage') ? send(res, 200, integrationsPage()) : denied();
       if (where === '/api/player') {
-        const record = store.player(url.searchParams.get('id') || '');
-        return send(res, 200, may(user, 'notes.view') ? record
-          : { name: record.name, firstSeen: record.firstSeen, notes: [], history: [], hidden: true });
+        const id = url.searchParams.get('id') || '';
+        const record = store.player(id);
+        const totals = may(user, 'matches.view') ? store.totals(id) : null;
+        return send(res, 200, may(user, 'notes.view') ? { ...record, totals, cbl: integrations.cbl(id) }
+          : { name: record.name, firstSeen: record.firstSeen, notes: [], history: [], flag: null, totals, cbl: null, hidden: true });
       }
       if (where === '/api/staff') return mayStaff(user) ? send(res, 200, staffPage(user)) : denied();
       if (where === '/api/ranks') {
@@ -474,6 +515,10 @@ export function createPanelServer(deps) {
       return send(res, 200, await recordsChange(user, body, ip));
     }
     if (where === '/api/server') return send(res, 200, await serverChange(user, body, ip));
+    if (where === '/api/integrations') {
+      if (!may(user, 'notify.manage')) return denied();
+      return send(res, 200, await integrationsChange(user, body, ip));
+    }
     if (where === '/api/mappool') {
       if (!may(user, 'mappool.manage')) return denied();
       return send(res, 200, await poolChange(user, body, ip));

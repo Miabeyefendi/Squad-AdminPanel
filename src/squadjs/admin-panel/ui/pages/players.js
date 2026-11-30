@@ -1,5 +1,5 @@
 // Squads of both teams on the left, the live chat on the right, and the card of one player.
-import { $, HOW, S, api, ask, byId, clock, deliverMessage, disbandSquad, draw, guard, html, icon, mark, matches, may, messagePlayer, nameClass, playerAction, plural, post, put, rankBadge, recipientName, recipients, squadText, stamp, t, tAction, teamName, toast, thisMatch, tkLine } from '../core.js';
+import { $, HOW, S, api, ask, byId, clock, deliverMessage, disbandSquad, draw, guard, html, icon, mark, matches, may, messagePlayer, nameClass, playerAction, plural, post, put, rankBadge, recipientName, recipients, squadText, stamp, t, tAction, teamName, textField, toast, thisMatch, tkLine } from '../core.js';
 import { commanderStrip, teamHead } from './score.js';
 
 // ---------- squads ----------
@@ -99,36 +99,66 @@ function timeline(record) {
   return html`<div class="timeline">${rows.map((e) => html`<div class="note"><span class="sub xs">${kindTag(e.type)} ${stamp(e.at)} · ${e.by}${e.detail ? ` · ${e.detail}` : ''}</span><span class="wrapany">${e.reason}</span></div>`)}</div>`;
 }
 let cardId = null;
+let cardName = '';
 // the teamkills of this match the player was on either end of
 function teamkillsOf(id) {
   const rows = may('kills.view') ? thisMatch(S.logs.tk).filter((r) => r.id === id || r.victimId === id).slice(-8).reverse() : [];
   return rows.length ? html`<div class="stack8"><h3>${t('Teamkills this match')}</h3><ul class="feed">${rows.map((r) => html`<li><span class="sub xs mono">${clock(r.at)}</span><span class="grow">${tkLine(r)}</span><span class="sub xs">${r.weapon}</span></li>`)}</ul></div>` : '';
+}
+// on the watchlist: why, who put them there and when
+function watchBox(record) {
+  const f = record.flag;
+  if (!f) return '';
+  return html`<div class="watchbox">${icon('eye', 18)}<div class="stack2 grow"><b>${t('On the watchlist')}</b><span class="wrapany">${f.reason}</span><span class="sub xs">${t('by {name}', { name: f.by })} · ${stamp(f.at)}</span></div>${may('flags.manage') ? html`<button class="btn small" data-card="unflag">${t('Remove')}</button>` : ''}</div>`;
+}
+// what the Community Ban List said, when that integration is on
+function cblLine(record, p, id) {
+  const c = record.cbl;
+  if (!c) return '';
+  const look = `https://communitybanlist.com/search/${encodeURIComponent(p?.steamID || id)}`;
+  const text = c.listed ? t('{points} points, {active} active and {expired} expired bans', { points: c.points, active: c.active, expired: c.expired }) : t('Not listed');
+  return html`<div class="line"><span class="tag ${c.warn ? 'solid' : ''}">CBL</span><span class="${c.warn ? 'strong' : 'sub'}">${text}</span><a class="linkbtn xs" href="${look}" target="_blank" rel="noopener noreferrer">${t('Open on communitybanlist.com')}</a></div>`;
+}
+// sums of all the stored matches
+function totalsLine(totals) {
+  if (!totals?.matches) return '';
+  const hours = (totals.minutes / 60).toFixed(1);
+  return html`<div class="stack8"><h3>${t('All stored matches')}</h3><div class="line">${[[t('Matches'), totals.matches], [t('Kills'), totals.kills], [t('Deaths'), totals.deaths], [t('Revives'), totals.revives], [t('Teamkills'), totals.teamkills], [t('Hours'), hours]].map(([a, b]) => html`<span class="tag">${a} <b>${b}</b></span>`)}</div></div>`;
 }
 export async function openPlayer(id) {
   cardId = id;
   const record = await api(`/api/player?id=${encodeURIComponent(id)}`);
   const p = byId(id);
   const name = p?.name || record.name || id;
+  cardName = name;
   const stats = p ? [[t('Kills'), p.kills], [t('Downs'), p.downs], [t('Deaths'), p.deaths], [t('Revives'), p.revives], [t('Teamkills'), p.teamkills], [t('Damage'), p.damage]] : [];
-  const NEED = { message: 'message.group', warn: 'warn', moveTeam: 'team.move', removeFromSquad: 'squad.remove', demoteCommander: 'commander.demote', kick: 'kick', ban: 'ban' };
+  const NEED = { message: 'message.group', warn: 'warn', moveTeam: 'team.move', removeFromSquad: 'squad.remove', demoteCommander: 'commander.demote', kick: 'kick', ban: 'ban', flag: 'flags.manage' };
   const button = (label, action, cls = '', online = false) => (may(NEED[action])
     ? html`<button class="btn tall ${cls}" data-card="${action}" ${online && !p ? html`disabled` : ''}>${label}</button>` : '');
   put($('#playercard'), html`
     <div class="cardhead"><div class="stack2"><span class="cap">${t('Player')}</span><h2 id="pn">${p ? rankBadge(p) : ''}<span class="${p ? nameClass(p) : ''}">${name}</span></h2><div class="idrow"><button class="btn small" data-copy="${id}">${t('Copy EOS ID')}</button>${p?.steamID ? html`<button class="btn small" data-copy="${p.steamID}">${t('Copy Steam ID')}</button>` : ''}</div><span class="sub xs">${p ? `${t('Team {n}', { n: p.team })} ${teamName(p.team)} · ${squadText(p)} · ${p.role}` : t('Not on the server. The game may refuse a kick or ban now; you will see its answer.')}</span></div><button class="btn ghost" data-close aria-label="${t('Close')}" autofocus>${t('Close')}</button></div>
+    ${watchBox(record)}${cblLine(record, p, id)}
     ${stats.length ? html`<div class="stats">${stats.map(([a, b]) => html`<div class="stat"><span class="sub xs">${a}</span><span class="mono statv">${b}</span></div>`)}</div>` : ''}
+    ${totalsLine(record.totals)}
     ${teamkillsOf(id)}
     ${record.hidden ? html`<span class="sub">${t('You do not have permission to read player history and notes.')}</span>` : html`<div class="line"><span class="tag">${plural(record.warns, 'warning')}</span><span class="tag">${plural(record.kicks, 'kick')}</span><span class="tag">${plural(record.bans, 'ban')}</span>${record.firstSeen ? html`<span class="tag">${t('first seen {time}', { time: stamp(record.firstSeen) })}</span>` : ''}</div>
     <div class="stack8"><h3>${t('History')}</h3>${timeline(record)}</div>`}
     ${may('notes.add') ? html`<form id="noteform" class="noteform"><label class="sr" for="nt">${t('New note')}</label><input id="nt" class="field grow" maxlength="300" placeholder="${t('Add a note (admins only)')}"><button class="btn">${t('Add note')}</button></form>` : ''}
-    <div class="stack8"><h3>${t('Actions')}</h3><div class="acts">${button(t('Message'), 'message', '', true)}${button(t('Warn'), 'warn', '', true)}${button(t('Move team'), 'moveTeam', '', true)}${button(t('Remove from squad'), 'removeFromSquad', '', true)}${p?.commander ? button(t('Demote commander'), 'demoteCommander', '', true) : ''}${button(t('Kick'), 'kick', 'danger', true)}${button(t('Ban'), 'ban', 'pri')}</div></div>`);
+    <div class="stack8"><h3>${t('Actions')}</h3><div class="acts">${button(t('Message'), 'message', '', true)}${button(t('Warn'), 'warn', '', true)}${button(t('Move team'), 'moveTeam', '', true)}${button(t('Remove from squad'), 'removeFromSquad', '', true)}${p?.commander ? button(t('Demote commander'), 'demoteCommander', '', true) : ''}${record.flag || record.hidden ? '' : button(t('Add to watchlist'), 'flag')}${button(t('Kick'), 'kick', 'danger', true)}${button(t('Ban'), 'ban', 'pri')}</div></div>`);
   if (!$('#dlg-player').open) $('#dlg-player').showModal();
 }
 export function wireCard() {
   $('#playercard').addEventListener('click', guard(async (e) => {
     if (e.target.closest('[data-close]')) $('#dlg-player').close();
     const action = e.target.closest('[data-card]')?.dataset.card;
-    if (action === 'message') messagePlayer(cardId);
-    else if (action) playerAction(action, [cardId]);
+    const id = cardId;
+    if (action === 'message') messagePlayer(id);
+    else if (action === 'flag') {
+      ask({ title: t('Add {name} to the watchlist?', { name: cardName }), text: t('Admins see a mark next to the name and a notice when the player is on the server. The player is not told.'), ok: t('Add to watchlist'),
+        fields: textField('reason', t('Why (admins only)'), [t('Suspected cheating'), t('Teamkilling'), t('Toxic'), t('Ban evasion')]), run: async (v) => { await post('flag', { id, reason: v.reason }); await openPlayer(id); } });
+    } else if (action === 'unflag') {
+      ask({ title: t('Remove {name} from the watchlist?', { name: cardName }), ok: t('Remove'), run: async () => { await post('unflag', { id }); await openPlayer(id); } });
+    } else if (action) playerAction(action, [id]);
     const copy = e.target.closest('[data-copy]');
     if (copy) {
       await navigator.clipboard.writeText(copy.dataset.copy);

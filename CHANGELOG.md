@@ -8,6 +8,25 @@ All notable changes to **Squad-AdminPanel** are recorded here. The format follow
 
 ---
 
+## [1.4.0] - 2026-11-30
+
+Checked with automated tests and real SquadJS against an emulated game, not on a live server.
+
+### Added
+
+- Bans & flags page: each player's state at a glance (a ban that still runs or has ended, the watchlist, counts and the last three reasons) and a watchlist with a mark next to watched names everywhere and a notice when one joins.
+- Match history: every finished match with winner, tickets and both teams, and player stats over the stored matches (Records > Player stats and By match).
+- Record this match: start and stop a demo recording from the overview, with a REC mark at the top.
+- Integrations page with the Community Ban List check, off by default.
+- Rights: read match history, watchlist, match recording.
+
+### Changed
+
+- The menu is grouped as Live, Match, Moderation, History, Server, Needs API and Access.
+- Discord notices moved from the Server page to Integrations.
+- Records shows history only; warnings, kicks and bans per player are on Bans & flags.
+- Wide lists have alternating row colours.
+
 ## [1.3.0] - 2026-11-28
 
 Checked with automated tests and real SquadJS against an emulated game and a made up `ServerConfig` folder, not on a live server.
@@ -73,6 +92,7 @@ First release. Not yet tested on a live match with players.
 
 - Salted scrypt password hashes, brute force protection, AES-256-GCM encrypted data, strict Content-Security-Policy, cross-site and host name checks, no-index headers.
 
+[1.4.0]: https://github.com/Miabeyefendi/Squad-AdminPanel/releases/tag/v1.4.0
 [1.3.0]: https://github.com/Miabeyefendi/Squad-AdminPanel/releases/tag/v1.3.0
 [1.2.0]: https://github.com/Miabeyefendi/Squad-AdminPanel/releases/tag/v1.2.0
 [1.1.0]: https://github.com/Miabeyefendi/Squad-AdminPanel/releases/tag/v1.1.0

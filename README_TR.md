@@ -39,9 +39,9 @@
 ## 🎬 İş başında
 
 <div align="center">
-  <img src="./screenshots/demo.gif" width="92%" alt="Squad Admin Panel hareketli tur: genel bakış, skor tablosu, kill feed, squad ve chat, oyuncu kartı, harita, Smart Shuffle, Smart Map Pool, eklentiler, yetkiler ve kayıtlar">
+  <img src="./screenshots/demo.gif" width="92%" alt="Squad Admin Panel hareketli tur: genel bakış, skor tablosu, kill feed, squad ve chat, oyuncu kartı, harita, Smart Shuffle, Smart Map Pool, ban ve işaretler, maç geçmişi, eklentiler, yetkiler ve kayıtlar">
   <br/>
-  <sub><b>Panel turu</b> · on iki ekran, demo verisi</sub>
+  <sub><b>Panel turu</b> · on dört ekran, demo verisi</sub>
 </div>
 
 ---
@@ -60,7 +60,11 @@
 - **Kayıtlar ve loglar** - yeniden başlatmada silinmeyen uyarı, kick, ban, not; chat, kill, teamkill logları, CSV
 - **Otomatik kurallar** - teamkill, squad'sız oyuncu, kitsiz SL, küçük kilitli squad, chat ve isim filtresi, hepsi kapalı gelir
 - **SquadJS eklenti yöneticisi** - diğer eklentileri tarayıcıdan aç, kapat, ayarla
-- **Sunucu sayfası** - oyuncu sınırı, sıra sınırı ve sunucu parolası, otomatik duyurular, tek yönlü Discord bildirimleri (ban, kick, `!admin` çağrısı), varsayılan olarak kapalı
+- **Sunucu sayfası** - oyuncu sınırı, sıra sınırı ve sunucu parolası, otomatik duyurular
+- **Ban ve işaretler** - her oyuncunun durumu tek bakışta: süren ya da bitmiş ban, sebebiyle izleme listesi, uyarı, kick ve ban sayıları ve son üç sebep. İzlenen oyuncuların adının yanında her yerde işaret olur, sunucuya girince genel bakışta görünürler
+- **Maç geçmişi ve oyuncu istatistikleri** - biten her maç kazananı, biletleri ve iki takımın sayılarıyla; kayıtlı maçlar üzerinden oyuncu başına kill, ölüm, revive ve saat
+- **Maç kaydı** - genel bakıştan maçın demo kaydını başlat ve durdur, hileciye karşı kanıt için (Squad 10.6 ve sonrası); kayıt sürerken REC işareti görünür
+- **Bağlantılar** - dış servisler tek yerde, hepsi kapalı gelir ve her biri ne gönderdiğini yazar: tek yönlü Discord bildirimleri ve giren oyuncular için [Community Ban List](https://communitybanlist.com/) kontrolü
 - **Yeni çıkan oyuncular** - son 30 dakikada çıkanlar teamkill ve sicilleriyle listelenir, yine banlanabilir; commander düşürme ve squad dağıtma butonları
 - **Beş dil** - English, Türkçe, Deutsch, Русский ve 中文, sağ üstteki bayraktan seçilir; eklenti ayar adları eklentinin yazdığı gibi kalır
 - **Kendi sunucunda** - hesap yok, bulut yok, ek npm paketi yok; şifreli veri ve deneme-yanılma koruması
@@ -85,7 +89,7 @@
 
 ### Kur
 
-1. [Sürüm sayfasından](https://github.com/Miabeyefendi/Squad-AdminPanel/releases/latest) `Squad-AdminPanel-v1.3.0.zip` dosyasını indir.
+1. [Sürüm sayfasından](https://github.com/Miabeyefendi/Squad-AdminPanel/releases/latest) `Squad-AdminPanel-v1.4.0.zip` dosyasını indir.
 2. İçindeki `admin-panel.js` ve `admin-panel` klasörünü SquadJS'in `squad-server/plugins/` klasörüne çıkar.
 3. `config.json` içindeki `plugins` listesine ekle:
 
@@ -98,12 +102,12 @@
 <details>
 <summary><b>Sürüm dosyası hakkında</b></summary>
 
-Zip, bu depodaki `src/squadjs/` (tag `v1.3.0`) klasörünün düz kopyasıdır, `admin-panel/` içine `LICENSE` ve `NOTICE` eklenmiştir. Derleme, küçültme ya da paketleme yoktur.
+Zip, bu depodaki `src/squadjs/` (tag `v1.4.0`) klasörünün düz kopyasıdır, `admin-panel/` içine `LICENSE` ve `NOTICE` eklenmiştir. Derleme, küçültme ya da paketleme yoktur.
 
-`Squad-AdminPanel-v1.3.0.zip` SHA-256:
+`Squad-AdminPanel-v1.4.0.zip` SHA-256:
 
 ```
-4bab7d46f0701e2b44caf9d24f8aa27a7f7653a6640cfc1fcc2efe9a7d4e36d9
+9a7291bac8ac494f5db5ad07c3dfbced4509056a6d88dc3fc04bb39ee4bd59b4
 ```
 
 </details>
@@ -193,6 +197,10 @@ Başka bilgisayardan ya da birden fazla admin için: [uzaktan giriş](./docs/KUR
   <td align="center" width="50%"><img src="./screenshots/mappool-dark.png" width="100%" alt="Smart Map Pool: oylama pool'ları listesi, yanında kullanımdaki pool'un simülasyon sayıları ve layer'ları"/><br/><sub><b>Smart Map Pool</b> · tek pool kullanımda, dosyaların saklanır</sub></td>
   <td align="center" width="50%"><img src="./screenshots/mappool-weekly-dark.png" width="100%" alt="Kullanımda olan haftalık pool: 4 haftanın 1.'si, sonraki değişim tarihi ve 7 günde bir değiştirme seçeneği"/><br/><sub><b>Haftalık pool'lar</b> · hafta kendiliğinden değişir</sub></td>
 </tr>
+<tr>
+  <td align="center" width="50%"><img src="./screenshots/bans-flags-dark.png" width="100%" alt="Ban ve işaretler: banı, izleme sebebi, sayıları ve son üç sebebiyle her oyuncu"/><br/><sub><b>Ban ve işaretler</b> · her oyuncunun durumu</sub></td>
+  <td align="center" width="50%"><img src="./screenshots/match-history-dark.png" width="100%" alt="Maç geçmişi: kazanan ve biletlerle biten maçlar, biri iki takımla açık"/><br/><sub><b>Maç geçmişi</b> · biten her maç</sub></td>
+</tr>
 </table>
 
 ---
@@ -245,7 +253,7 @@ Günlük olanları evet: kick, ban, uyarı, duyuru, takım değiştirme, squad'd
 <details>
 <summary><b>BattleMetrics ya da başka bir RCON servisi gerekli mi?</b></summary>
 
-Hayır. Panel kendi sunucunda çalışır, oyunla SquadJS üzerinden konuşur. Ücretli bir servisin kopyası değildir: örneğin topluluklar arası ortak ban listesi yoktur.
+Hayır. Panel kendi sunucunda çalışır, oyunla SquadJS üzerinden konuşur. Ücretli bir servisin kopyası değildir. Giren oyuncuları herkese açık [Community Ban List](https://communitybanlist.com/) ile kontrol edebilir (varsayılan kapalı), ama senin banlarını kimseyle paylaşmaz.
 
 </details>
 
@@ -291,7 +299,7 @@ Evet. **Smart Map Pool** sayfasında haftalık bir pool seç: **Change the week 
 <details>
 <summary><b>Neler henüz denenmedi?</b></summary>
 
-Uyarı, kick, ban, takım değiştirme ve squad'dan çıkarma gerçek oyuncuya karşı denenmedi. Squad dağıtma gerçek sunucuda çalıştırılmadı. Hasar sayısı gerçek maç loguyla karşılaştırılmadı. 1.1.0 ile gelen ve gerçek oyun sunucusunda henüz denenmeyenler: commander düşürme, butonla squad dağıtma, çıkmış oyuncuyu banlama, oyuncu ve sıra sınırı, sunucu parolası. Gerçek bir Discord kanalına henüz mesaj gönderilmedi. 1.2.0 ile gelenler: Kill Feed yalnızca emüle edilmiş oyun logu gördü; silah adları ve sayıları gerçek bir maçla henüz karşılaştırılmadı. İki hatırlatma butonu gerçek oyunculara henüz ulaşmadı. 1.3.0 ile gelen: Smart Map Pool yalnızca uydurma bir `ServerConfig` klasörüne yazdı. Squad'ın yeni dosyaları sunucu açıkken mi, yeniden başlatınca mı okuduğu denenmedi.
+Uyarı, kick, ban, takım değiştirme ve squad'dan çıkarma gerçek oyuncuya karşı denenmedi. Squad dağıtma gerçek sunucuda çalıştırılmadı. Hasar sayısı gerçek maç loguyla karşılaştırılmadı. 1.1.0 ile gelen ve gerçek oyun sunucusunda henüz denenmeyenler: commander düşürme, butonla squad dağıtma, çıkmış oyuncuyu banlama, oyuncu ve sıra sınırı, sunucu parolası. Gerçek bir Discord kanalına henüz mesaj gönderilmedi. 1.2.0 ile gelenler: Kill Feed yalnızca emüle edilmiş oyun logu gördü; silah adları ve sayıları gerçek bir maçla henüz karşılaştırılmadı. İki hatırlatma butonu gerçek oyunculara henüz ulaşmadı. 1.3.0 ile gelen: Smart Map Pool yalnızca uydurma bir `ServerConfig` klasörüne yazdı. Squad'ın yeni dosyaları sunucu açıkken mi, yeniden başlatınca mı okuduğu denenmedi. 1.4.0 ile gelen: maç kaydı butonları gerçek sunucuda çalıştırılmadı (komut, oyunun dosyayı nereye yazdığı ve maç bitince durup durmadığı), maç geçmişi gerçek bir round sonu görmedi, Community Ban List kontrolü yalnızca uydurma sorulara cevap verdi.
 
 </details>
 

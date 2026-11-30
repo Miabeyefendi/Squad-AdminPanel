@@ -37,9 +37,9 @@
 ## 🎬 实际演示
 
 <div align="center">
-  <img src="./screenshots/demo.gif" width="92%" alt="Squad Admin Panel 动态导览:总览、记分板、击杀记录、小队与聊天、玩家卡片、地图控制、Smart Shuffle、Smart Map Pool、插件、权限和记录">
+  <img src="./screenshots/demo.gif" width="92%" alt="Squad Admin Panel 动态导览:总览、记分板、击杀记录、小队与聊天、玩家卡片、地图控制、Smart Shuffle、Smart Map Pool、封禁与标记、对局历史、插件、权限和记录">
   <br/>
-  <sub><b>面板导览</b> · 十二个页面,演示数据</sub>
+  <sub><b>面板导览</b> · 十四个页面,演示数据</sub>
 </div>
 
 ---
@@ -58,7 +58,11 @@
 - **记录与日志** - 警告、踢出、封禁和备注在重启后保留,支持导出 CSV
 - **自动规则** - 默认全部关闭
 - **SquadJS 插件管理** - 在浏览器中启用和设置其他插件
-- **服务器页面** - 人数上限、排队上限和服务器密码,自动公告,以及单向 Discord 通知(封禁、踢出、`!admin` 呼叫),默认关闭
+- **服务器页面** - 人数上限、排队上限和服务器密码,以及自动公告
+- **封禁与标记** - 一眼看清每位玩家的状态:生效中或已结束的封禁、带原因的关注名单、警告、踢出和封禁次数以及最近三条原因。被关注的玩家在各处都有标记,进服时会出现在总览上
+- **对局历史与玩家统计** - 每局结束后的胜方、票数和双方数据;按已保存对局统计每位玩家的击杀、死亡、救助和时长
+- **对局录制** - 在总览上开始和停止本局的录像,作为外挂证据(需 Squad 10.6 或更新);录制时显示 REC 标记
+- **集成** - 外部服务集中在一处,默认全部关闭,并说明会发送什么:单向 Discord 通知,以及对进服玩家的 [Community Ban List](https://communitybanlist.com/) 检查
 - **刚离开的玩家** - 列出最近 30 分钟离开者及其误杀和记录,仍可封禁;一键撤销指挥官或解散小队
 - **五种界面语言** - English、Türkçe、Deutsch、Русский 和中文,点右上角旗帜切换;插件设置名称保持插件原文
 - **自行托管** - 无需账号和云服务,无额外 npm 依赖,数据加密
@@ -83,7 +87,7 @@
 
 ### 安装步骤
 
-1. 从[发布页面](https://github.com/Miabeyefendi/Squad-AdminPanel/releases/latest)下载 `Squad-AdminPanel-v1.3.0.zip`。
+1. 从[发布页面](https://github.com/Miabeyefendi/Squad-AdminPanel/releases/latest)下载 `Squad-AdminPanel-v1.4.0.zip`。
 2. 将 `admin-panel.js` 和 `admin-panel` 文件夹解压到 SquadJS 的 `squad-server/plugins/`。
 3. 在 `config.json` 的 `plugins` 列表中添加:
 
@@ -96,12 +100,12 @@
 <details>
 <summary><b>关于发布文件</b></summary>
 
-压缩包是本仓库 `src/squadjs/` (tag `v1.3.0`) 的原样副本,并在 `admin-panel/` 中加入了 `LICENSE` 和 `NOTICE`。没有编译、压缩或打包。
+压缩包是本仓库 `src/squadjs/` (tag `v1.4.0`) 的原样副本,并在 `admin-panel/` 中加入了 `LICENSE` 和 `NOTICE`。没有编译、压缩或打包。
 
-`Squad-AdminPanel-v1.3.0.zip` 的 SHA-256:
+`Squad-AdminPanel-v1.4.0.zip` 的 SHA-256:
 
 ```
-4bab7d46f0701e2b44caf9d24f8aa27a7f7653a6640cfc1fcc2efe9a7d4e36d9
+9a7291bac8ac494f5db5ad07c3dfbced4509056a6d88dc3fc04bb39ee4bd59b4
 ```
 
 </details>
@@ -191,6 +195,10 @@
   <td align="center" width="50%"><img src="./screenshots/mappool-dark.png" width="100%" alt="Smart Map Pool:左侧地图池列表,右侧当前地图池的模拟数据和图层"/><br/><sub><b>Smart Map Pool</b> · 同时只用一个,保留原文件</sub></td>
   <td align="center" width="50%"><img src="./screenshots/mappool-weekly-dark.png" width="100%" alt="使用中的每周地图池:第 1 周(共 4 周)、下次更换时间和每 7 天自动更换的开关"/><br/><sub><b>每周地图池</b> · 周次自动更换</sub></td>
 </tr>
+<tr>
+  <td align="center" width="50%"><img src="./screenshots/bans-flags-dark.png" width="100%" alt="封禁与标记:每位玩家的封禁、关注原因、次数和最近三条原因"/><br/><sub><b>封禁与标记</b> · 每位玩家的状态</sub></td>
+  <td align="center" width="50%"><img src="./screenshots/match-history-dark.png" width="100%" alt="对局历史:带胜方和票数的已结束对局,其中一局展开显示双方"/><br/><sub><b>对局历史</b> · 每一局已结束的对局</sub></td>
+</tr>
 </table>
 
 ---
@@ -243,7 +251,7 @@
 <details>
 <summary><b>需要 BattleMetrics 或其他 RCON 服务吗?</b></summary>
 
-不需要。面板运行在你自己的服务器上,通过 SquadJS 与游戏通信。它并非任何付费服务的复制品,例如没有跨社区共享的封禁列表。
+不需要。面板运行在你自己的服务器上,通过 SquadJS 与游戏通信,不是任何付费服务的复制品。它可以用公开的 [Community Ban List](https://communitybanlist.com/) 检查进服玩家(默认关闭),但不会与任何人共享你的封禁。
 
 </details>
 
@@ -289,7 +297,7 @@ Squad 既不通过 RCON 发送,也不写入服务器日志。
 <details>
 <summary><b>哪些内容尚未测试?</b></summary>
 
-针对真实玩家的操作、解散小队,以及实际对局中的伤害数值。 1.1.0 新增且尚未在真实游戏服务器上测试:撤销指挥官、按钮解散小队、封禁已离开的玩家、人数与排队上限、服务器密码。也尚未向真实的 Discord 频道发送过消息。1.2.0 新增:Kill Feed 只读取过模拟的游戏日志,武器名称和统计数字尚未与真实对局对照;两个提醒按钮尚未发给过真实玩家。1.3.0 新增:Smart Map Pool 只写入过模拟的 `ServerConfig` 文件夹。尚未确认 Squad 是在运行中读取新文件,还是重启后才读取。
+针对真实玩家的操作、解散小队,以及实际对局中的伤害数值。 1.1.0 新增且尚未在真实游戏服务器上测试:撤销指挥官、按钮解散小队、封禁已离开的玩家、人数与排队上限、服务器密码。也尚未向真实的 Discord 频道发送过消息。1.2.0 新增:Kill Feed 只读取过模拟的游戏日志,武器名称和统计数字尚未与真实对局对照;两个提醒按钮尚未发给过真实玩家。1.3.0 新增:Smart Map Pool 只写入过模拟的 `ServerConfig` 文件夹。尚未确认 Squad 是在运行中读取新文件,还是重启后才读取。1.4.0 新增:录制按钮尚未在真实服务器上使用(指令、游戏把文件写在哪里、对局结束时是否自动停止),对局历史尚未经历真实的回合结束,Community Ban List 检查只回答过模拟请求。
 
 </details>
 

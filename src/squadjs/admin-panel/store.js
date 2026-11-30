@@ -7,14 +7,18 @@ import path from 'node:path';
 import { PanelError, has } from './errors.js';
 
 export const LOG_KINDS = ['admin', 'tk', 'kills', 'chat', 'conn'];
-// what can be deleted from player records
-export const RECORD_KINDS = ['history', 'notes'];
+// what can be deleted from player records; "flags" is the watchlist, "matches" the match history
+export const RECORD_KINDS = ['history', 'notes', 'flags', 'matches'];
 export const ALL_KINDS = [...LOG_KINDS, ...RECORD_KINDS];
 const DAY = 86400000;
+const MAX_MATCHES = 1000;
+export const STAT_KEYS = ['kills', 'downs', 'deaths', 'revives', 'teamkills', 'damage', 'minutes'];
 // Zvnorlrsraqv
 const LOG_FILE = /^log-(\d{4}-\d{2}-\d{2})\.enc$/;
 const COUNTS = { warn: 'warns', kick: 'kicks', ban: 'bans' };
-const empty = () => ({ notes: [], history: [], warns: 0, kicks: 0, bans: 0, firstSeen: null });
+const BAN_MS = { '1h': 3600000, '1d': 86400000, '7d': 7 * 86400000, '30d': 30 * 86400000 };
+const empty = () => ({ notes: [], history: [], warns: 0, kicks: 0, bans: 0, firstSeen: null, flag: null });
+const blankTotals = () => ({ matches: 0, ...Object.fromEntries(STAT_KEYS.map((k) => [k, 0])) });
 const dayOf = (at) => new Date(at).toISOString().slice(0, 10);
 
 export function writeJsonAtomic(file, value) {
@@ -29,6 +33,8 @@ export class Store {
     Object.assign(this, { vault, dataDir: vault.dataDir, keep, now });
     // no prototype, so no key from outside can reach one
     this.players = Object.assign(Object.create(null), vault.readJson('players.enc', 'players', {}));
+    // finished matches, oldest first
+    this.matches = vault.readJson('matches.enc', 'matches', []);
     this.logs = Object.fromEntries(LOG_KINDS.map((k) => [k, []]));
     this.listeners = new Set();
     this.day = null;
@@ -167,7 +173,26 @@ export class Store {
       }
       if (!dryRun) for (const k of logKinds) this.logs[k] = this.logs[k].filter((e) => !inside(e.at));
     }
-    for (const kind of kinds.filter((k) => RECORD_KINDS.includes(k))) {
+    if (kinds.includes('matches')) {
+      const gone = this.matches.filter((m) => inside(m.end));
+      counts.matches += gone.length;
+      for (const m of gone) tally(m.end);
+      if (!dryRun && gone.length) {
+        this.matches = this.matches.filter((m) => !inside(m.end));
+        this.saveMatches();
+      }
+    }
+    if (kinds.includes('flags')) {
+      for (const record of Object.values(this.players)) {
+        if (!record.flag || !inside(record.flag.at)) continue;
+        counts.flags += 1;
+        tally(record.flag.at);
+        if (dryRun) continue;
+        record.flag = null;
+        this.dirty = true;
+      }
+    }
+    for (const kind of kinds.filter((k) => k === 'history' || k === 'notes')) {
       for (const record of Object.values(this.players)) {
         const list = record[kind] || [];
         const gone = list.filter((e) => inside(e.at));
@@ -215,7 +240,7 @@ export class Store {
       months: this.months(),
       oldestLog: files.length ? LOG_FILE.exec(files[0])[1] : null,
       logDays: files.length,
-      bytes: [...files, 'players.enc'].reduce((n, f) => {
+      bytes: [...files, 'players.enc', 'matches.enc'].reduce((n, f) => {
         try {
           return n + fs.statSync(path.join(this.dataDir, f)).size;
         } catch {
@@ -224,8 +249,97 @@ export class Store {
       }, 0),
       players: records.length,
       history: records.reduce((n, p) => n + (p.history?.length || 0), 0),
-      notes: records.reduce((n, p) => n + (p.notes?.length || 0), 0)
+      notes: records.reduce((n, p) => n + (p.notes?.length || 0), 0),
+      flags: records.filter((p) => p.flag).length,
+      matches: this.matches.length
     };
+  }
+
+  // ---------- matches ----------
+  saveMatches() {
+    this.vault.writeJson('matches.enc', 'matches', this.matches);
+  }
+
+  addMatch(match) {
+    this.matches.push(match);
+    if (this.matches.length > MAX_MATCHES) this.matches.splice(0, this.matches.length - MAX_MATCHES);
+    this.saveMatches();
+  }
+
+  // Finished matches, newest first, without the player lists.
+  matchList({ from = 0, to = Infinity, query = '', limit = 300 } = {}) {
+    const q = String(query || '').trim().toLowerCase();
+    const found = this.matches.filter((m) => m.end >= from && m.end < to &&
+      (!q || String(m.layer?.name || '').toLowerCase().includes(q) || m.players.some((p) => p.name.toLowerCase().includes(q) || p.id === q)));
+    found.sort((a, b) => b.end - a.end);
+    return { total: found.length, matches: found.slice(0, limit).map(({ players, ...m }) => ({ ...m, count: players.length })) };
+  }
+
+  match(id) {
+    return this.matches.find((m) => m.id === id) || null;
+  }
+
+  // One player's sums over the stored matches. Deleting matches takes them out of the sums too.
+  totals(id) {
+    return this.allTotals().get(id) || blankTotals();
+  }
+
+  allTotals() {
+    const sums = new Map();
+    for (const m of this.matches) {
+      for (const p of m.players) {
+        if (!sums.has(p.id)) sums.set(p.id, blankTotals());
+        const s = sums.get(p.id);
+        s.matches += 1;
+        for (const k of STAT_KEYS) s[k] += p[k] || 0;
+      }
+    }
+    return sums;
+  }
+
+  // ---------- watchlist ----------
+  setFlag(id, { by, reason, name }) {
+    this.touch(id, { flag: { by, reason, at: this.now() }, name: this.player(id).name || name, firstSeen: this.player(id).firstSeen || this.now() });
+    this.flush();
+  }
+
+  clearFlag(id) {
+    if (!this.players[id]?.flag) return false;
+    this.touch(id, { flag: null });
+    this.flush();
+    return true;
+  }
+
+  watchlist() {
+    return Object.entries(this.players).filter(([, p]) => p.flag)
+      .map(([id, p]) => ({ id, name: p.name || id, ...p.flag, lastSeen: p.lastSeen || null }))
+      .sort((a, b) => b.at - a.at);
+  }
+
+  // ---------- where each player stands ----------
+  // Everyone with a warning, kick, ban or a place on the watchlist, newest first: the last ban the
+  // panel gave and whether it still runs, the counts, and the latest entries with their reasons.
+  moderation() {
+    const now = this.now();
+    const out = [];
+    for (const [id, p] of Object.entries(this.players)) {
+      const full = { ...empty(), ...p };
+      if (!full.history.length && !full.flag && !full.warns && !full.kicks && !full.bans) continue;
+      const last = full.history.filter((e) => e.type === 'ban').at(-1);
+      let ban = null;
+      if (last) {
+        const length = String(last.detail || '').split(' · ')[0];
+        const until = BAN_MS[length] ? last.at + BAN_MS[length] : null;
+        ban = { length, at: last.at, until, active: length === 'permanent' || (until !== null && until > now), reason: last.reason, by: last.by };
+      }
+      out.push({ id, name: full.name || id, warns: full.warns, kicks: full.kicks, bans: full.bans, notes: full.notes.length,
+        flag: full.flag, ban, lastSeen: full.lastSeen || null,
+        // each with its number among its kind: the 1st, 2nd, 3rd warning
+        recent: full.history.map(({ at, type, reason, by }, i) => ({ at, type, reason, by,
+          n: full.history.slice(0, i + 1).filter((e) => e.type === type).length })).slice(-3).reverse(),
+        last: Math.max(0, ...full.history.map((e) => e.at), full.flag?.at || 0) });
+    }
+    return out.sort((a, b) => b.last - a.last);
   }
 
   // ---------- player records ----------
@@ -265,13 +379,15 @@ export class Store {
   // Players with something on record, or matching a search, newest activity first.
   search(query, limit = 100) {
     const q = String(query || '').trim().toLowerCase();
+    const totals = this.allTotals();
     return Object.entries(this.players)
       .map(([id, p]) => {
         const full = { ...empty(), ...p };
         const last = Math.max(0, ...full.history.map((e) => e.at), ...full.notes.map((e) => e.at));
-        return { id, name: full.name || id, warns: full.warns, kicks: full.kicks, bans: full.bans, notes: full.notes.length, last, lastSeen: full.lastSeen || null };
+        return { id, name: full.name || id, warns: full.warns, kicks: full.kicks, bans: full.bans, notes: full.notes.length, last, lastSeen: full.lastSeen || null,
+          flag: !!full.flag, totals: totals.get(id) || blankTotals() };
       })
-      .filter((p) => (q ? p.name.toLowerCase().includes(q) || p.id.toLowerCase().includes(q) : p.last > 0))
+      .filter((p) => (q ? p.name.toLowerCase().includes(q) || p.id.toLowerCase().includes(q) : p.last > 0 || p.flag || p.totals.matches > 0))
       .sort((a, b) => b.last - a.last || (b.lastSeen || 0) - (a.lastSeen || 0))
       .slice(0, limit);
   }

@@ -1,5 +1,5 @@
 // Who hit, downed and killed whom, with what, and each player's numbers: for looking into cheaters.
-import { $, S, api, downloadCsv, draw, entries, fighter, guard, html, mark, t, teamName } from '../core.js';
+import { $, S, api, byId, downloadCsv, draw, entries, fighter, guard, html, mark, t, teamName, watchMarks } from '../core.js';
 import { LOCALE } from '../i18n.js';
 
 const SHOWN = 300;
@@ -74,7 +74,7 @@ const feed = () => {
   return out;
 };
 
-const who = (x) => fighter(x.id, x.name || t('Unknown'), x.team, x.squad);
+const who = (x) => html`${byId(x.id) ? watchMarks(byId(x.id)) : ''}${fighter(x.id, x.name || t('Unknown'), x.team, x.squad)}`;
 const kindTag = (e) => html`<span class="line nowrap"><span class="tag ${e.type === 'kill' ? 'solid' : ''}">${NAMES[e.type]}</span>${e.tk ? html`<span class="tag tkmark">TK</span>` : ''}</span>`;
 
 function feedTable() {

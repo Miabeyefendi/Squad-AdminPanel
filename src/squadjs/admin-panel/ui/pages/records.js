@@ -9,17 +9,50 @@ export const periodBar = (state, choices = PERIODS) => html`<div class="periodba
   <span class="dates" ${state.id === 'custom' ? '' : html`hidden`}><label>${t('From')}<input class="field" type="date" data-date="start" value="${state.start}"></label><label>${t('To (included)')}<input class="field" type="date" data-date="end" value="${state.end}"></label></span></div>`;
 
 // ---------- records ----------
-const KIND_LABEL = { admin: t('Admin actions'), tk: t('Teamkills'), kills: t('Kills'), chat: t('Chat'), conn: t('Joins and leaves'), history: t('Warns, kicks and bans on players'), notes: t('Player notes') };
+const KIND_LABEL = { admin: t('Admin actions'), tk: t('Teamkills'), kills: t('Kills'), chat: t('Chat'), conn: t('Joins and leaves'), history: t('Warns, kicks and bans on players'), notes: t('Player notes'), flags: t('Watchlist'), matches: t('Match history and player stats') };
 const KEEP_CHOICES = [[0, t('For ever')], [7, t('7 days')], [30, t('30 days')], [90, t('90 days')], [180, t('6 months')], [365, t('1 year')], [730, t('2 years')]];
 const TYPES = [['warn', t('Warnings')], ['kick', t('Kicks')], ['ban', t('Bans')], ['note', t('Notes')]];
-const rec = { tab: 'timeline', period: { id: '30d', start: '', end: '' }, types: new Set(), timeline: null, players: null, overview: null, plan: null };
+const rec = { tab: 'timeline', period: { id: '30d', start: '', end: '' }, types: new Set(), timeline: null, players: null, matches: null, match: null, overview: null, plan: null };
 const recQuery = () => $('#rec-q').value.trim();
 const shownEntries = () => (rec.timeline?.entries || []).filter((e) => !rec.types.size || rec.types.has(e.type));
 
+// ---------- by match ----------
+const minutes = (m) => Math.round((m.end - m.start) / 60000);
+const winnerText = (m) => (m.winner ? t('Team {n} won', { n: m.winner }) : m.ended === 'round' ? t('Draw') : t('Changed before the end'));
+function matchList() {
+  if (!rec.matches) return html`<span class="empty">${t('Loading…')}</span>`;
+  const rows = rec.matches.matches;
+  if (!rows.length) return html`<span class="empty">${recQuery() ? t('No match with this filter in this period.') : t('No finished match in this period. A match is saved when it ends.')}</span>`;
+  return html`<div class="tbox"><table class="wide-table matchtable"><thead><tr><th>${t('Ended')}</th><th>${t('Layer')}</th><th>${t('Result')}</th><th class="n">${t('Tickets')}</th><th class="n">${t('Players')}</th><th class="n">${t('Teamkills')}</th><th class="n">${t('Minutes')}</th><th></th></tr></thead>
+    <tbody>${rows.map((m) => html`<tr class="${rec.match?.id === m.id ? 'sel' : ''}" data-match="${m.id}"><td class="sub nowrap">${stamp(m.end)}</td><td><b>${m.layer.name}</b><span class="sub xs block">${m.teams.map((x) => x || '-').join(' vs ')}</span></td>
+      <td>${m.winner ? html`<span class="tag mini tx${m.winner}">${winnerText(m)}</span>` : html`<span class="sub">${winnerText(m)}</span>`}</td><td class="n mono">${m.tickets.map((x) => x ?? '-').join(' : ')}</td><td class="n">${m.count}</td><td class="n">${m.teamkills}</td><td class="n">${minutes(m)}</td>
+      <td class="r">${m.recorded ? html`<span class="tag mini" title="${t('A demo was recorded from the panel during this match')}">REC</span>` : ''}</td></tr>`)}</tbody></table></div>
+    ${rec.matches.total > rows.length ? html`<p class="foot">${t('The newest {shown} of {total}. Choose a shorter period to see the rest.', { shown: rows.length, total: rec.matches.total })}</p>` : ''}`;
+}
+const STAT_COLS = [['kills', t('Kills')], ['downs', t('Downs')], ['deaths', t('Deaths')], ['revives', t('Revives')], ['teamkills', 'TK'], ['damage', t('Damage')], ['minutes', t('Min')]];
+function matchDetail() {
+  const m = rec.match;
+  if (!m) return '';
+  const team = (n) => {
+    const list = m.players.filter((p) => p.team === n).sort((a, b) => b.kills - a.kills || a.deaths - b.deaths);
+    return html`<div class="stack8"><h3 class="tx${n}">${t('Team {n}', { n })} · ${m.teams[n - 1] || '-'}${m.winner === n ? html` <span class="tag mini solid">${t('Won')}</span>` : ''}</h3>
+      <div class="tbox"><table class="wide-table compact"><thead><tr><th>${t('Player')}</th>${STAT_COLS.map(([, label]) => html`<th class="n">${label}</th>`)}</tr></thead>
+      <tbody>${list.length ? list.map((p) => html`<tr><td><button class="linkbtn clip" data-player="${p.id}" title="${p.name}">${p.name}</button></td>${STAT_COLS.map(([k]) => html`<td class="n">${p[k]}</td>`)}</tr>`) : html`<tr><td colspan="8" class="empty">${t('Nobody')}</td></tr>`}</tbody></table></div></div>`;
+  };
+  const loose = m.players.filter((p) => p.team !== 1 && p.team !== 2);
+  return html`<div class="th"><h2>${m.layer.name}</h2><span class="sub">${stamp(m.start)} - ${clock(m.end)} · ${t('{n} min', { n: minutes(m) })} · ${winnerText(m)}${m.recorded ? ' · REC' : ''}</span><button class="btn ghost small" data-closematch>${t('Close')}</button></div>
+    <div class="teamsplit">${team(1)}${team(2)}</div>
+    ${loose.length ? html`<span class="sub xs">${t('Team not known: {names}', { names: loose.map((p) => p.name).join(', ') })}</span>` : ''}
+    ${m.teamkills.length ? html`<div class="stack8"><h3>${t('Teamkills')}</h3><ul class="feed">${m.teamkills.slice().reverse().map((r) => html`<li><span class="sub xs mono">${clock(r.at)}</span><span class="grow">${tkLine(r)}</span><span class="sub xs">${r.weapon}</span></li>`)}</ul></div>` : ''}`;
+}
+
 function results() {
+  if (rec.tab === 'matches') return matchList();
   if (rec.tab === 'players') {
-    const rows = rec.players || [];
-    return html`<div class="tbox"><table class="wide-table"><thead><tr><th>${t('Player')}</th><th class="n">${t('Warns')}</th><th class="n">${t('Kicks')}</th><th class="n">${t('Bans')}</th><th class="n">${t('Notes')}</th><th>${t('Last entry')}</th></tr></thead><tbody>${rows.length ? rows.map((p) => html`<tr data-player="${p.id}"><td><button class="linkbtn" data-player="${p.id}">${p.name}</button></td><td class="n">${p.warns}</td><td class="n">${p.kicks}</td><td class="n">${p.bans}</td><td class="n">${p.notes}</td><td class="sub">${p.last ? stamp(p.last) : '-'}</td></tr>`) : html`<tr><td colspan="6" class="empty">${recQuery() ? t('No player found.') : t('No player has anything on record yet.')}</td></tr>`}</tbody></table></div>`;
+    // numbers only: warnings, kicks and bans of each player are on Bans & flags
+    const q = recQuery();
+    const rows = (rec.players || []).filter((p) => p.totals && (q || p.totals.matches > 0)).sort((a, b) => b.totals.matches - a.totals.matches || b.totals.kills - a.totals.kills);
+    return html`<div class="tbox"><table class="wide-table"><thead><tr><th>${t('Player')}</th><th class="n">${t('Matches')}</th><th class="n">${t('Kills')}</th><th class="n">${t('Deaths')}</th><th class="n">K/D</th><th class="n">${t('Revives')}</th><th class="n">TK</th><th class="n">${t('Hours')}</th><th>${t('Last seen')}</th></tr></thead><tbody>${rows.length ? rows.map((p) => html`<tr><td><span class="line nowrap">${p.flag ? html`<span class="wmark" title="${t('On the watchlist')}">${icon('eye', 13)}</span>` : ''}<button class="linkbtn" data-player="${p.id}">${p.name}</button></span></td><td class="n">${p.totals.matches}</td><td class="n">${p.totals.kills}</td><td class="n">${p.totals.deaths}</td><td class="n">${(p.totals.kills / Math.max(1, p.totals.deaths)).toFixed(2)}</td><td class="n">${p.totals.revives}</td><td class="n">${p.totals.teamkills}</td><td class="n">${(p.totals.minutes / 60).toFixed(1)}</td><td class="sub">${p.lastSeen ? stamp(p.lastSeen) : '-'}</td></tr>`) : html`<tr><td colspan="9" class="empty">${q ? t('No player found.') : t('No finished match yet. Stats come from the stored matches.')}</td></tr>`}</tbody></table></div>`;
   }
   if (!rec.timeline) return html`<span class="empty">${t('Loading…')}</span>`;
   const rows = shownEntries();
@@ -29,27 +62,46 @@ function results() {
 }
 function counts() {
   const all = rec.timeline?.entries || [];
-  return TYPES.map(([v, n]) => html`<button class="countbox" data-type="${v}" data-key="t${v}" aria-pressed="${rec.types.has(v)}"><span class="kpiv">${all.filter((e) => e.type === v).length}</span><span class="cap">${n}</span></button>`);
+  return html`<span class="cap rowlabel">${t('Show only')}</span>${TYPES.map(([v, n]) => html`<button class="countbox" data-type="${v}" data-key="t${v}" aria-pressed="${rec.types.has(v)}"><span class="kpiv">${all.filter((e) => e.type === v).length}</span><span class="cap">${n}</span></button>`)}`;
 }
+// one line under the tabs that says what this tab is, and where the rest is
+const TAB_NOTE = {
+  timeline: () => html`${t('Day by day: every warning, kick, ban and note. Where each player stands now is on Bans & flags.')} <button class="linkbtn" data-go="watch">${t('Bans & flags')}</button>`,
+  players: () => t('Each player over the stored matches: kills, deaths, revives and time played.'),
+  matches: () => t('Every finished match. Press a row to see both teams.')
+};
 function renderRecords() {
   if (!may('notes.view') && !may('data.manage')) return;
   const danger = rec.tab === 'danger';
-  draw($('#rec-tabs'), html`${may('notes.view') ? html`<button role="tab" data-rectab="timeline" aria-selected="${rec.tab === 'timeline'}">${t('What happened')}</button><button role="tab" data-rectab="players" aria-selected="${rec.tab === 'players'}">${t('By player')}</button>` : ''}${may('data.manage') ? html`<button role="tab" class="risktab" data-rectab="danger" aria-selected="${danger}">${icon('warn')}${t('Delete and keep')}</button>` : ''}`);
+  draw($('#rec-tabs'), html`${may('notes.view') ? html`<button role="tab" data-rectab="timeline" aria-selected="${rec.tab === 'timeline'}">${t('What happened')}</button>` : ''}${may('matches.view') ? html`<button role="tab" data-rectab="players" aria-selected="${rec.tab === 'players'}">${t('Player stats')}</button>` : ''}${may('matches.view') ? html`<button role="tab" data-rectab="matches" aria-selected="${rec.tab === 'matches'}">${t('By match')}</button>` : ''}${may('data.manage') ? html`<button role="tab" class="risktab" data-rectab="danger" aria-selected="${danger}">${icon('warn')}${t('Delete and keep')}</button>` : ''}`);
   $('#rec-read').hidden = danger;
   $('#rec-danger').hidden = !danger;
   if (danger) return;
+  draw($('#rec-note'), TAB_NOTE[rec.tab]?.() || '');
   draw($('#rec-period'), periodBar(rec.period));
   $('#rec-period').hidden = rec.tab === 'players';
-  $('#rec-counts').hidden = rec.tab === 'players';
-  draw($('#rec-counts'), counts());
+  $('#rec-counts').hidden = rec.tab !== 'timeline';
+  draw($('#rec-counts'), rec.tab === 'timeline' ? counts() : '');
   draw($('#rec-list'), results());
+  $('#rec-match').hidden = rec.tab !== 'matches' || !rec.match;
+  draw($('#rec-match'), rec.tab === 'matches' ? matchDetail() : '');
+  $('#rec-q').placeholder = rec.tab === 'matches' ? t('Layer or player name') : rec.tab === 'players' ? t('Player name or ID') : t('Player name, ID, admin or reason');
+}
+// the first tab this account may open
+function firstTab() {
+  if (rec.tab === 'timeline' && !may('notes.view')) rec.tab = may('matches.view') ? 'matches' : 'danger';
+  if ((rec.tab === 'matches' && !may('matches.view')) || (rec.tab === 'players' && !may('matches.view'))) rec.tab = 'danger';
 }
 async function loadRecords() {
-  if (!may('notes.view')) { rec.tab = 'danger'; renderRecords(); await loadDanger(); return; }
+  firstTab();
+  if (rec.tab === 'danger') { renderRecords(); await loadDanger(); return; }
   renderRecords();
-  if (rec.tab === 'danger') { await loadDanger(); return; }
   if (rec.tab === 'players') rec.players = await api(`/api/records/players?q=${encodeURIComponent(recQuery())}`);
-  else {
+  else if (rec.tab === 'matches') {
+    const period = periodOf(rec.period.id, rec.period.start, rec.period.end);
+    if (!period) return;
+    rec.matches = await api(`/api/records/matches?q=${encodeURIComponent(recQuery())}${periodQuery(period)}`);
+  } else {
     const period = periodOf(rec.period.id, rec.period.start, rec.period.end);
     if (!period) return; // dates not picked yet
     rec.timeline = await api(`/api/records/timeline?q=${encodeURIComponent(recQuery())}${periodQuery(period)}`);
@@ -123,7 +175,7 @@ async function loadDanger(overview) {
   put($('#rec-plan'), planView());
   put($('#rec-keep'), keepForm());
   $('#rec-size').textContent = `${t('{size} MB, encrypted', { size: (o.bytes / 1048576).toFixed(2) })}${o.oldestLog ? ` · ${t('oldest log {date}', { date: o.oldestLog })}` : ''}`;
-  put($('#rec-store'), [[t('Players known'), o.players], [t('History entries'), o.history], [t('Notes'), o.notes], [t('Days of logs'), o.logDays]].map(([n, v]) => html`<div class="kpi"><span class="cap">${n}</span><span class="kpiv">${v}</span></div>`));
+  put($('#rec-store'), [[t('Players known'), o.players], [t('History entries'), o.history], [t('Notes'), o.notes], [t('Watchlist'), o.flags], [t('Matches'), o.matches], [t('Days of logs'), o.logDays]].map(([n, v]) => html`<div class="kpi"><span class="cap">${n}</span><span class="kpiv">${v}</span></div>`));
 }
 function confirmDelete() {
   const { request, counts: found, days } = rec.plan;
@@ -147,8 +199,10 @@ export const records = {
   title: t('Records'),
   shell: () => html`<div class="seg" role="tablist" aria-label="${t('Records')}" id="rec-tabs"></div>
     <div class="stackcol" id="rec-read">
+      <p class="tabnote sub" id="rec-note"></p>
       <div class="tile filters"><div id="rec-period"></div><label class="sr" for="rec-q">${t('Search')}</label><input id="rec-q" class="field search" type="search" placeholder="${t('Player name, ID, admin or reason')}"><div class="countrow" id="rec-counts" role="group" aria-label="${t('Show only')}"></div></div>
       <div class="tile" id="rec-list"></div>
+      <div class="tile" id="rec-match" hidden></div>
     </div>
     <div class="stackcol" id="rec-danger" hidden>${dangerShell()}</div>`,
   wire(root) {
@@ -157,8 +211,17 @@ export const records = {
       if (!b) return;
       const d = b.dataset;
       if (d.rectab) { rec.tab = d.rectab; await loadRecords(); }
+      else if (d.closematch !== undefined) { rec.match = null; renderRecords(); }
       else if (d.type) { if (rec.types.has(d.type)) rec.types.delete(d.type); else rec.types.add(d.type); renderRecords(); }
       else if (d.reallydelete !== undefined) confirmDelete();
+    }));
+    // a click on a match row opens it below the list
+    root.addEventListener('click', guard(async (e) => {
+      const row = e.target.closest('tr[data-match]');
+      if (!row || e.target.closest('[data-player]')) return;
+      rec.match = rec.match?.id === row.dataset.match ? null : await api(`/api/records/match?id=${encodeURIComponent(row.dataset.match)}`);
+      renderRecords();
+      if (rec.match) $('#rec-match').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     }));
     root.addEventListener('change', guard(async (e) => {
       if (e.target.dataset.period !== undefined) { rec.period.id = e.target.value; renderRecords(); await loadRecords(); return; }
@@ -198,7 +261,7 @@ export const records = {
   render() {},
   log() {},
   reload: guard(loadRecords),
-  reset() { Object.assign(rec, { tab: 'timeline', period: { id: '30d', start: '', end: '' }, timeline: null, players: null, overview: null, plan: null }); rec.types.clear(); },
+  reset() { Object.assign(rec, { tab: 'timeline', period: { id: '30d', start: '', end: '' }, timeline: null, players: null, matches: null, match: null, overview: null, plan: null }); rec.types.clear(); },
   openDanger() { rec.tab = 'danger'; app.show('records'); }
 };
 

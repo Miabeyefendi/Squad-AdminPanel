@@ -10,6 +10,7 @@ import { Actions } from './admin-panel/actions.js';
 import { Auth, ensureDefaultAdmin, loadUsers } from './admin-panel/auth.js';
 import { ConfigFile } from './admin-panel/config-file.js';
 import { createPanelServer, isLoopback } from './admin-panel/http.js';
+import { Integrations } from './admin-panel/integrations.js';
 import { MapPool, findConfigDir } from './admin-panel/mappool.js';
 import { Notifier } from './admin-panel/notify.js';
 import { Rules } from './admin-panel/rules.js';
@@ -23,7 +24,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 
 export default class AdminPanel extends BasePlugin {
   static get description() {
-    return 'Web admin panel: live scoreboard and squads, chat, warn/kick/ban, map control, rules, logs and plugin settings.';
+    return 'Web admin panel: live scoreboard and squads, chat, warn/kick/ban, map control, rules, match history, logs and plugin settings.';
   }
 
   static get defaultEnabled() {
@@ -68,6 +69,7 @@ export default class AdminPanel extends BasePlugin {
       this.schedule = new Schedule({ server: this.server, vault, store: this.store });
       this.mapPool = new MapPool({ vault, dir: findConfigDir({ option: o.serverConfigDir, server: this.server, root: ROOT }) });
       this.notifier = new Notifier({ vault, serverName: () => this.server.serverName || 'Squad server' });
+      this.integrations = new Integrations({ vault });
     } catch (err) {
       // never start over data that cannot be read: it would be overwritten
       this.verbose(1, `Not started: ${err.message}`);
@@ -83,16 +85,18 @@ export default class AdminPanel extends BasePlugin {
     this.rules = new Rules({ server: this.server, store: this.store });
     this.shuffle = new ShuffleHost({ server: this.server, vault, onError: (err) => this.verbose(1, err.message) });
     await this.shuffle.mount();
-    this.tracker = new Tracker({ server: this.server, store: this.store, rules: this.rules, shuffle: this.shuffle });
+    this.tracker = new Tracker({ server: this.server, store: this.store, rules: this.rules, shuffle: this.shuffle, integrations: this.integrations });
+    this.integrations.listeners.add(() => this.tracker.changed());
     const getPlugins = async () => (await import('./index.js')).default.getPlugins();
     this.web = createPanelServer({
       auth: new Auth({ vault, sessionHours: +o.sessionHours || 12, idleMinutes: +o.idleMinutes || 60 }),
       tls,
-      actions: new Actions({ server: this.server, store: this.store, shuffle: this.shuffle, getLayers: () => this.layerList(),
+      actions: new Actions({ server: this.server, store: this.store, shuffle: this.shuffle, tracker: this.tracker, getLayers: () => this.layerList(),
         rconVerbosity: () => this.rconVerbosity() }),
       schedule: this.schedule,
       mapPool: this.mapPool,
       notifier: this.notifier,
+      integrations: this.integrations,
       shuffle: this.shuffle,
       tracker: this.tracker,
       store: this.store,
@@ -185,6 +189,7 @@ export default class AdminPanel extends BasePlugin {
     clearInterval(this.scheduleTimer);
     if (this.newGame) this.server.removeListener('NEW_GAME', this.newGame);
     this.notifier?.close();
+    this.integrations?.close();
     this.tracker?.unmount();
     await this.shuffle?.unmount();
     this.store?.flush();

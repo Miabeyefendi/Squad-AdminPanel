@@ -572,3 +572,46 @@ dialog.risk #act-ok{background:var(--risk);border-color:var(--risk);color:var(--
 .poolline{padding:4px 8px;border-radius:6px;background:var(--sunk);overflow-wrap:anywhere}
 .poolauto{gap:8px 16px}
 @media (max-width:760px){.poolmeters{grid-template-columns:minmax(0,1fr)}#mp-list.scrolls{max-height:320px}}
+
+/* ---------- 1.4.0: recording, watchlist, match history ---------- */
+.pill.rec{color:var(--risk);border-color:var(--risk);font-weight:700;letter-spacing:.6px}
+.recdot{width:8px;height:8px;border-radius:50%;background:var(--risk);animation:pulse 1.6s infinite}
+.btn.recbtn{color:var(--risk);border-color:var(--risk)}
+.quickcol .btn .ic[width="12"]{color:var(--risk)}
+.wmark{display:inline-flex;align-items:center;color:var(--warnink);flex-shrink:0}
+.cblmark{font-size:10px;font-weight:700;padding:1px 5px;border-radius:4px;border:1px solid var(--risk);color:var(--risk);white-space:nowrap;flex-shrink:0}
+.pname .wmark,.pname .cblmark,.chipbtn .wmark,.chipbtn .cblmark{margin-right:2px}
+.watchbox{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid var(--warnink);border-radius:10px;color:var(--text)}
+.watchbox>.ic{color:var(--warnink);margin-top:2px}
+.teamsplit{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+@media (max-width:900px){.teamsplit{grid-template-columns:1fr}}
+.wide-table.compact td,.wide-table.compact th{padding-top:5px;padding-bottom:5px}
+.wide-table.compact tbody tr{cursor:default}
+.matchtable tbody tr.sel{background:var(--hover);box-shadow:inset 3px 0 0 var(--text)}
+.tag.tx1{color:var(--t1);border-color:var(--t1)}.tag.tx2{color:var(--t2);border-color:var(--t2)}
+a.linkbtn{text-decoration:underline;text-underline-offset:2px}
+.strong{font-weight:700}
+.tile.intro{flex-direction:row;align-items:center;flex-wrap:wrap}.tile.intro>.ic{color:var(--warnink)}
+/* every wide list reads in alternating rows, like the scoreboard */
+.wide-table tbody tr:nth-child(even){background:var(--zebra)}
+.wide-table tbody tr:hover{background:var(--zebra2)}
+/* Bans & flags: the state of each player at a glance */
+.modtable td{white-space:normal;vertical-align:top;padding-top:10px;padding-bottom:10px}
+.modtable tbody tr{cursor:default}
+.stcol{display:flex;flex-direction:column;gap:6px;min-width:170px}
+.stbox{display:flex;flex-direction:column;gap:1px;padding:5px 9px;border-radius:8px;border:1px solid var(--line2);font-size:12px;line-height:1.35}
+.stbox b{display:inline-flex;align-items:center;gap:5px;font-size:11px;text-transform:uppercase;letter-spacing:.5px}
+.st-ban{border-color:var(--risk);color:var(--risk)}
+.st-ban span{color:var(--text)}
+.st-watch{border-color:var(--warnink)}
+.st-watch b{color:var(--warnink)}
+.st-old,.st-calm{color:var(--soft)}
+.cnt{font-weight:700;font-size:15px}
+.lastlist{margin:0;padding:0 0 0 18px;display:flex;flex-direction:column;gap:5px;min-width:280px}
+.lastlist li{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px}
+.lastlist li::marker{color:var(--soft);font-size:11px}
+.matchtable tbody tr.sel{background:var(--hover);box-shadow:inset 3px 0 0 var(--text)}
+.tabnote{margin:-4px 0 0;font-size:13px}.rowlabel{align-self:center;margin-right:4px}
+.lastlist{padding-left:0;list-style:none}.ordnum{font-weight:700;min-width:22px;text-align:right;color:var(--soft)}
+.sideitem[aria-selected="true"] .tag{color:var(--oninv);border-color:var(--oninv)}.sideitem[aria-selected="true"] .tag.solid{background:var(--oninv);color:var(--inv)}
+.modtable td:first-child .sub{white-space:nowrap}

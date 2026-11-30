@@ -174,6 +174,23 @@ teamkill(gone, find(2, 3), 'BP_F1_Frag');
 server.emit('PLAYER_DISCONNECTED', { player: { name: gone.name }, raw: `UniqueNetId: RedpointEOS:${gone.eosID}` });
 server.players = server.players.filter((p) => p !== gone);
 server.emit('UPDATED_PLAYER_INFORMATION');
+// finished matches of the last days, for Records > By match and the player stats
+const PAST = [['Yehorivka_RAAS_v2', 'Yehorivka RAAS v2', 2, [0, 143]], ['Gorodok_AAS_v1', 'Gorodok AAS v1', 1, [212, 0]], ['Narva_RAAS_v1', 'Narva RAAS v1', null, [88, 91]],
+  ['Fallujah_Invasion_v1', 'Fallujah Invasion v1', 1, [64, 0]], ['Mutaha_AAS_v1', 'Mutaha AAS v1', 2, [0, 37]], ['Kohat_RAAS_v3', 'Kohat RAAS v3', 1, [301, 0]]];
+PAST.forEach(([id, name, winner, tickets], n) => {
+  const end = Date.now() - (n * 9 + 2) * 3600000;
+  const length = (52 + ((n * 13) % 30)) * 60000;
+  const players = server.players.map((p, i) => ({ id: p.eosID, name: p.name, team: p.teamID,
+    kills: p === odd ? 19 + n : (i * 7 + n * 3) % 14, downs: (i * 5 + n) % 17, deaths: (i * 3 + n * 5) % 12, revives: /Medic/.test(p.role) ? 4 + ((i + n) % 9) : (i + n) % 3,
+    teamkills: (i + n) % 29 === 0 ? 1 : 0, damage: 800 + ((i * 131 + n * 57) % 2400), minutes: Math.round(length / 60000) - ((i * 11) % 25) }));
+  panel.store.addMatch({ id: `${end - length}-${end}`, start: end - length, end, layer: { id, name }, ended: winner || n !== 2 ? 'round' : 'changed', winner,
+    teams: ['RGF Mechanized', 'US Army Armored'], factions: ['RGF', 'USA'], tickets, recorded: n === 1,
+    teamkills: players.reduce((s, p) => s + p.teamkills, 0), players });
+});
+// two players on the watchlist
+panel.store.setFlag(odd.eosID, { by: 'ada', reason: 'Suspected cheating: nearly every down with one hit.', name: odd.name });
+panel.store.setFlag(find(1, 12).eosID, { by: 'sam', reason: 'Teamkilled with rockets twice, check again.', name: find(1, 12).name });
+server.emit('UPDATED_PLAYER_INFORMATION');
 console.log('Demo ready. RCON commands are printed here and not sent anywhere.');
 let shown = 0;
 setInterval(() => { for (; shown < server.sent.length; shown++) console.log(`RCON> ${server.sent[shown]}`); }, 500);

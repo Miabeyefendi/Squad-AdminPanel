@@ -48,19 +48,24 @@
   <button class="nb" data-view="score"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Scoreboard</button>
   <button class="nb" data-view="killfeed" data-need="kills.view"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg>Kill Feed</button>
   <button class="nb" data-view="players"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 010 7M18.5 14.8c1.6.8 2.6 2.6 3 5.2"/></svg>Players &amp; squads</button>
+  <div class="grp">Match</div>
   <button class="nb" data-view="map"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Map</button>
-  <div class="grp">Control</div>
-  <button class="nb" data-view="shuffle"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>Smart Shuffle</button>
   <button class="nb" data-view="mappool" data-need="mappool"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"/></svg>Smart Map Pool</button>
+  <button class="nb" data-view="shuffle"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>Smart Shuffle</button>
+  <div class="grp" data-need="moderation">Moderation</div>
   <button class="nb" data-view="rules" data-need="rules.view"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>Rules</button>
-  <button class="nb" data-view="plugins" data-need="plugins"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3v4M15 3v4M7 7h10v5a5 5 0 01-10 0zM12 17v4"/></svg>Plugins</button>
-  <div class="grp">Records</div>
+  <button class="nb" data-view="watch" data-need="notes.view"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Bans &amp; flags</button>
+  <div class="grp" data-need="history">History</div>
   <button class="nb" data-view="records" data-need="records"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>Records</button>
   <button class="nb" data-view="logs"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>Logs<span class="cnt" id="tkcount" hidden></span></button>
+  <div class="grp" data-need="servergroup">Server</div>
+  <button class="nb" data-view="server" data-need="server"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01M11 7.5h6M11 16.5h6"/></svg>Server</button>
+  <button class="nb" data-view="plugins" data-need="plugins"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3v4M15 3v4M7 7h10v5a5 5 0 01-10 0zM12 17v4"/></svg>Plugins</button>
+  <div class="grp" data-need="notify.manage">Needs API</div>
+  <button class="nb" data-view="integrations" data-need="notify.manage"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/></svg>Integrations</button>
   <div class="grp" data-need="access">Access</div>
   <button class="nb" data-view="staff" data-need="staff"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M18 8v6M15 11h6"/></svg>Staff</button>
   <button class="nb" data-view="ranks" data-need="ranks.edit"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l2 2 3-3M4 17l2 2 3-3M13 7h7M13 18h7"/></svg>Ranks</button>
-  <button class="nb" data-view="server" data-need="server"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01M11 7.5h6M11 16.5h6"/></svg>Server</button>
   <div style="flex:1;min-height:20px"></div>
   <div style="display:flex;flex-direction:column;gap:10px;padding:12px 4px 0;border-top:1px solid var(--line)">
     <div class="themes" role="group" aria-label="Theme"><button data-theme-set="light" aria-pressed="false">Light</button><button data-theme-set="system" aria-pressed="true">Auto</button><button data-theme-set="dark" aria-pressed="false">Dark</button></div>
@@ -72,7 +77,7 @@
 <main data-id="Mia" data-id2="beyefendi">
   <header class="top">
     <div style="flex:1 1 260px;display:flex;flex-direction:column;gap:3px"><h1 id="vtitle">Overview</h1><span class="sub" id="subtitle"></span></div>
-    <div role="status" style="display:flex;flex-wrap:wrap;gap:8px"><span class="pill"><span class="live off" id="livedot" aria-hidden="true"></span><span id="livetext">Connecting</span></span><span class="pill mono" id="pcount"></span><span class="pill" id="pqueue"></span></div>
+    <div role="status" style="display:flex;flex-wrap:wrap;gap:8px"><span class="pill"><span class="live off" id="livedot" aria-hidden="true"></span><span id="livetext">Connecting</span></span><span class="pill rec" id="recpill" hidden><span class="recdot" aria-hidden="true"></span>REC</span><span class="pill mono" id="pcount"></span><span class="pill" id="pqueue"></span></div>
     <button class="pill pillbtn" data-act="message" data-need="message">Send message</button>
     <div class="langpick" data-langpick></div>
   </header>
@@ -88,6 +93,8 @@
   <section class="view" id="view-rules" aria-label="Rules"></section>
   <section class="view" id="view-plugins" aria-label="Plugins"></section>
   <section class="view" id="view-server" aria-label="Server"></section>
+  <section class="view" id="view-watch" aria-label="Bans and flags"></section>
+  <section class="view" id="view-integrations" aria-label="Integrations"></section>
   <section class="view" id="view-records" aria-label="Records"></section>
   <section class="view" id="view-logs" aria-label="Logs"></section>
   <section class="view" id="view-staff" aria-label="Staff"></section>
