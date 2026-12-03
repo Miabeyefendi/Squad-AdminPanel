@@ -615,3 +615,4 @@ a.linkbtn{text-decoration:underline;text-underline-offset:2px}
 .lastlist{padding-left:0;list-style:none}.ordnum{font-weight:700;min-width:22px;text-align:right;color:var(--soft)}
 .sideitem[aria-selected="true"] .tag{color:var(--oninv);border-color:var(--oninv)}.sideitem[aria-selected="true"] .tag.solid{background:var(--oninv);color:var(--inv)}
 .modtable td:first-child .sub{white-space:nowrap}
+.plainlist li.line{gap:12px;padding:4px 0}

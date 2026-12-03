@@ -32,7 +32,9 @@ const INFO = {
     fields: [['words', t('Blocked words, one per line')], ['kickAt', t('Kick at (hits)')], ['banAt', t('Ban at (hits)')], ['banLength', t('Ban length')], ['warnMessage', t('Warning message')]] },
   nameFilter: { group: t('Chat and names'), title: t('Name filter'), watches: (r) => t('{count}, looked for anywhere in a player name.', { count: r.patterns.length ? plural(r.patterns.length, 'blocked text') : t('No blocked texts yet') }),
     steps: (r) => [[t('Warn'), t('on joining')], [t('Kick'), r.kickAfterMinutes ? after(r.kickAfterMinutes) : t('at the next check')]],
-    fields: [['patterns', t('Blocked texts, one per line')], ['kickAfterMinutes', t('Kick after (minutes)')], ['warnMessage', t('Warning message')]] }
+    fields: [['patterns', t('Blocked texts, one per line')], ['kickAfterMinutes', t('Kick after (minutes)')], ['warnMessage', t('Warning message')]] },
+  gameNotes: { group: t('In-game commands'), title: t('Player notes from admin chat'), watches: () => t('Server admins write "!note name text" in admin chat. The note is saved on the player card and the answer is shown to the admin only.'),
+    steps: () => [['!note', t('name and text')]], fields: [] }
 };
 const SQUADJS = { AutoTKWarn: 'teamkill', AutoKickUnassigned: 'squadless' };
 
@@ -54,7 +56,7 @@ function card(name) {
     <ol class="steps">${steps.length ? steps.map(([what, when]) => html`<li><b>${what}</b><span class="sub xs">${when}</span></li>`) : html`<li><span class="sub">${t('Every step is switched off.')}</span></li>`}</ol>
     ${doubled.length ? html`<span class="tag warnish wrapany">${t('The SquadJS plugin {name} is on and watches the same thing. Players would be warned twice.', { name: doubled.join(', ') })}</span>` : ''}
     ${info.untested ? html`<span class="sub xs">${info.untested}</span>` : ''}
-    <form data-rule="${name}" class="ruleform">${info.fields.map(([key, label]) => control(name, key, label, r[key], off))}<div class="wide line"><button class="btn pri" ${off}>${t('Save')}</button><span class="sub xs">${t('0 switches that step off.')}</span></div></form>
+    ${info.fields.length ? html`<form data-rule="${name}" class="ruleform">${info.fields.map(([key, label]) => control(name, key, label, r[key], off))}<div class="wide line"><button class="btn pri" ${off}>${t('Save')}</button><span class="sub xs">${t('0 switches that step off.')}</span></div></form>` : ''}
   </article>`;
 }
 function sideList(names) {
@@ -107,7 +109,7 @@ export default {
       const name = sw.dataset.rulesw;
       const enable = sw.getAttribute('aria-checked') !== 'true';
       const steps = INFO[name].steps(rules[name]).map(([what, when]) => `${what} ${when}`).join(', ');
-      ask({ title: enable ? t('Switch {name} on?', { name: INFO[name].title }) : t('Switch {name} off?', { name: INFO[name].title }), text: enable ? t('The panel will act on players by itself: {steps}. Unsaved field changes are not included.', { steps: steps || t('no step is set') }) : '', ok: enable ? t('Switch on') : t('Switch off'), run: () => save(name, { enabled: enable }) });
+      ask({ title: enable ? t('Switch {name} on?', { name: INFO[name].title }) : t('Switch {name} off?', { name: INFO[name].title }), text: enable && INFO[name].fields.length ? t('The panel will act on players by itself: {steps}. Unsaved field changes are not included.', { steps: steps || t('no step is set') }) : '', ok: enable ? t('Switch on') : t('Switch off'), run: () => save(name, { enabled: enable }) });
     });
     root.addEventListener('submit', (e) => {
       e.preventDefault();

@@ -38,12 +38,14 @@ const TABLE = [
   ['ban.long', 60, 'Bans', 'Ban for 7 or 30 days'],
   ['shuffle.switches', 60, 'Smart Shuffle', 'Switches: auto, lock, parties, history, tokens'],
   ['ban.perm', 70, 'Bans', 'Permanent ban'],
+  ['bans.lift', 70, 'Bans', 'Remove a ban from Bans.cfg'],
   ['map.now', 70, 'Map and match', 'Change the layer right now'],
   ['mappool.manage', 80, 'Map and match', 'Choose the map pool (writes the vote files of the server)'],
   ['match.control', 75, 'Map and match', 'End or restart the match'],
   ['rules.edit', 75, 'Rules', 'Edit automatic rules'],
   ['shuffle.settings', 75, 'Smart Shuffle', 'All settings, presets, on and off'],
   ['messages.schedule', 75, 'Server', 'Automatic announcements'],
+  ['whitelist.manage', 75, 'Server', 'Whitelist and reserved slots'],
   ['server.settings', 80, 'Server', 'Player limit and queue limit'],
   ['staff.manage', 80, 'Management', 'Register, reset and remove mod accounts'],
   ['perm.grant', 85, 'Management', 'Give and take permissions of lower ranks'],
@@ -55,7 +57,8 @@ const TABLE = [
   ['owner.transfer', 100, 'Server owner only', 'Hand over server ownership'],
   ['data.manage', 100, 'Server owner only', 'Delete records and set how long they are kept'],
   ['server.password', 100, 'Server owner only', 'Server password'],
-  ['notify.manage', 100, 'Server owner only', 'Integrations: Discord and Community Ban List']
+  ['notify.manage', 100, 'Server owner only', 'Integrations: Discord, Community Ban List and Steam'],
+  ['lists.manage', 100, 'Server owner only', 'Shared ban lists and published addresses']
 ];
 
 // Author: Miabeyefendi
@@ -80,7 +83,7 @@ export const assignable = (id) => isPermission(id) && ['B', 'C', 'D'].includes(P
 const pick = (...ids) => ids;
 const classB = IDS.filter((id) => PERMISSIONS[id].class === 'B');
 export const RANK_DEFAULTS = Object.freeze({
-  admin: [...classB, ...IDS.filter((id) => PERMISSIONS[id].class === 'C'), ...pick('map.now', 'match.control', 'rules.edit', 'shuffle.settings', 'messages.schedule')],
+  admin: [...classB, ...IDS.filter((id) => PERMISSIONS[id].class === 'C'), ...pick('map.now', 'match.control', 'rules.edit', 'shuffle.settings', 'messages.schedule', 'bans.lift', 'whitelist.manage')],
   senior: [...classB, ...pick('ban.short', 'map.next', 'rules.view')],
   junior: pick('chat.view', 'kills.view', 'matches.view', 'notes.view', 'notes.add', 'warn')
 });

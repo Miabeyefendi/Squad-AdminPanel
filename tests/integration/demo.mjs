@@ -71,6 +71,15 @@ const panel = new AdminPanel(server, { port: 8171, dataDir, configFile: process.
 await panel.mount();
 panel.mapPool.apply('03-day-night');
 console.log(`Demo ServerConfig folder: ${serverConfigDir}`);
+// made up server bans and one ban list read from elsewhere
+const soon = (days) => Math.floor(Date.now() / 1000) + days * 86400;
+fs.writeFileSync(path.join(serverConfigDir, 'Bans.cfg'), [
+  `76561198000009001:0 //Cheating: aimbot, clip in the staff channel`,
+  `76561198000009002:${soon(6)} //Toxic chat`,
+  `76561198000009003:${soon(25)} //Wasting vehicles on purpose`,
+  `76561198000009004:${soon(-3)} //Teamkilling`
+].join('\r\n') + '\r\n');
+fs.writeFileSync(path.join(serverConfigDir, 'RemoteBanListHosts.cfg'), '// ban lists\r\nhttps://bans.example.org/community-bans.cfg\r\n');
 
 // records from the last weeks, so the Records page and the player cards have something in them
 const day = 86400000;
@@ -187,6 +196,12 @@ PAST.forEach(([id, name, winner, tickets], n) => {
     teams: ['RGF Mechanized', 'US Army Armored'], factions: ['RGF', 'USA'], tickets, recorded: n === 1,
     teamkills: players.reduce((s, p) => s + p.teamkills, 0), players });
 });
+panel.lists.addWhitelist({ id: server.players[3].eosID, steamID: server.players[3].steamID, name: server.players[3].name, note: 'Clan member', days: 0, by: 'ada' });
+panel.lists.addWhitelist({ id: server.players[14].eosID, steamID: server.players[14].steamID, name: server.players[14].name, note: 'Seeding reward', days: 30, by: 'demo' });
+for (const [n, id] of [[1, '76561198000009001'], [2, '76561198000009002'], [4, '76561198000009004']]) panel.store.seen(id, ['', 'Ghost Actual', 'Loud Mouth', '', 'Quick Trigger'][n]);
+panel.store.flush();
+server.emit('POSSESSED_ADMIN_CAMERA', { player: server.players[43 + 9] });
+server.emit('UNPOSSESSED_ADMIN_CAMERA', { player: server.players[43 + 9], duration: 154000 });
 // two players on the watchlist
 panel.store.setFlag(odd.eosID, { by: 'ada', reason: 'Suspected cheating: nearly every down with one hit.', name: odd.name });
 panel.store.setFlag(find(1, 12).eosID, { by: 'sam', reason: 'Teamkilled with rockets twice, check again.', name: find(1, 12).name });

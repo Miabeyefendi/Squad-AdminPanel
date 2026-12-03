@@ -63,10 +63,10 @@ export const app = { show: () => {}, signedOut: () => {}, mustChange: () => {}, 
 // "ban" means any kind of ban, "staff" any right to look after accounts
 const ANY = { mappool: ['mappool.manage', 'map.next'], ban: ['ban.short', 'ban.long', 'ban.perm'], staff: ['staff.admins', 'staff.manage', 'perm.grant'],
   message: ['broadcast', 'message.group'], records: ['notes.view', 'data.manage', 'matches.view'],
-  server: ['messages.schedule', 'server.settings', 'server.password'],
+  server: ['messages.schedule', 'server.settings', 'server.password', 'whitelist.manage'],
   // the headings of the menu: a heading shows when the account may open something under it
   moderation: ['rules.view', 'notes.view'], history: ['view.live'],
-  servergroup: ['messages.schedule', 'server.settings', 'server.password', 'plugins'],
+  servergroup: ['messages.schedule', 'server.settings', 'server.password', 'whitelist.manage', 'plugins'],
   access: ['staff.admins', 'staff.manage', 'perm.grant', 'ranks.edit'] };
 export const may = (what) => !!S.me && (ANY[what] || [what]).some((id) => S.me.can.includes(id));
 // a teamkill reads "(squad) Name tk (squad) Name", the names in their team's colour
@@ -140,7 +140,7 @@ export function matches(p, query) {
 export const mark = (team) => html`<span class="tm ${team === 1 ? 't1' : 't2'}" aria-hidden="true"></span>`;
 // commander yellow, squad leader green; the badge says it too, so colour is not the only sign
 // a player on the watchlist, or with many points on the Community Ban List, carries a small mark everywhere
-export const watchMarks = (p) => html`${p.flag ? html`<span class="wmark" title="${t('On the watchlist')}" aria-label="${t('On the watchlist')}">${icon('eye', 13)}</span>` : ''}${p.cbl ? html`<span class="cblmark" title="${t('Community Ban List: {n} points', { n: p.cbl })}">CBL</span>` : ''}`;
+export const watchMarks = (p) => html`${p.flag ? html`<span class="wmark" title="${t('On the watchlist')}" aria-label="${t('On the watchlist')}">${icon('eye', 13)}</span>` : ''}${p.cbl ? html`<span class="cblmark" title="${t('Community Ban List: {n} points', { n: p.cbl })}">CBL</span>` : ''}${p.vac ? html`<span class="cblmark" title="${t('Steam shows a VAC or game ban')}">VAC</span>` : ''}`;
 export const rankBadge = (p) => html`${watchMarks(p)}${p.commander ? html`<span class="cmd" title="${t('Commander')}">CMD</span>` : p.leader ? html`<span class="sl" title="${t('Squad leader')}">SL</span>` : ''}`;
 export const nameClass = (p) => (p.commander ? 'n-cmd' : p.leader ? 'n-sl' : '');
 export const squadTag = (p) => (p.squad === null ? html`<span class="sqn none" title="${t('No squad')}">-</span>` : html`<span class="sqn" title="${squadText(p)}">${p.squad}</span>`);

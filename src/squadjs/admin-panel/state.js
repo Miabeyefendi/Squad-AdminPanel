@@ -51,6 +51,8 @@ export class Tracker {
       PLAYER_DISCONNECTED: (i) => this.onDisconnected(i),
       NEW_GAME: () => this.onNewGame(),
       ROUND_ENDED: (i) => this.onRoundEnded(i),
+      POSSESSED_ADMIN_CAMERA: (i) => this.onAdminCam(i, true),
+      UNPOSSESSED_ADMIN_CAMERA: (i) => this.onAdminCam(i, false),
       UPDATED_PLAYER_INFORMATION: () => this.onPlayers(),
       UPDATED_LAYER_INFORMATION: () => this.readMaps(),
       UPDATED_SERVER_INFORMATION: () => this.changed()
@@ -161,6 +163,14 @@ export class Tracker {
     this.store.log('conn', { event: 'Joined', player: info.player?.name || info.eosID, id: info.player?.eosID });
     if (info.player) this.integrations?.check(info.player);
     this.changed();
+  }
+
+  // who used the admin camera, and for how long
+  onAdminCam(info, entered) {
+    const name = info.player?.name || info.name || 'Unknown';
+    const seconds = Math.round((Number(info.duration) || 0) / 1000);
+    const length = !entered && seconds > 0 ? `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}` : '';
+    this.store.log('admin', { by: name, action: entered ? 'Admin camera on' : 'Admin camera off', target: name, reason: length });
   }
 
   // ---------- recording ----------
@@ -309,7 +319,8 @@ export class Tracker {
         admin: !!s.getAdminPermsByAnyID?.(p.eosID),
         minutes: Math.floor((this.now() - (this.since.get(p.eosID) || this.now())) / 60000),
         notes: record.notes.length, warns: record.warns, kicks: record.kicks, bans: record.bans,
-        flag: !!record.flag, cbl: this.integrations?.cbl(p.eosID)?.warn ? this.integrations.cbl(p.eosID).points : null
+        flag: !!record.flag, cbl: this.integrations?.cbl(p.eosID)?.warn ? this.integrations.cbl(p.eosID).points : null,
+        vac: !!this.integrations?.steam(p.eosID)?.warn
       };
     });
     const shuffle = this.shuffle ? this.shuffle.current() : s.plugins.find((p) => p.constructor.name === 'SmartShuffle');

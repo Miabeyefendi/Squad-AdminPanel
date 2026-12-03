@@ -45,7 +45,7 @@ const MAX_STREAMS_PER_SESSION = 3;
 const FIRST = ['/api/me', '/api/account', '/api/logout'];
 
 const may = (user, id) => user.perms.has(id);
-const SERVER_PAGE = ['messages.schedule', 'server.settings', 'server.password'];
+const SERVER_PAGE = ['messages.schedule', 'server.settings', 'server.password', 'whitelist.manage'];
 const mayStaff = (user) => may(user, 'staff.admins') || may(user, 'staff.manage') || may(user, 'perm.grant');
 const whoAmI = (u) => ({ name: u.name, rank: u.rank, rankName: RANKS[u.rank].name, mustChange: u.mustChange,
   defaultPassword: u.defaultPassword, can: [...u.perms] });
@@ -61,7 +61,7 @@ function visibleLog(user, entry) {
 // the live picture, without the player history for those who may not read it
 function visibleState(user, state) {
   if (may(user, 'notes.view')) return state;
-  return { ...state, players: state.players.map((p) => ({ ...p, notes: 0, warns: 0, kicks: 0, bans: 0, flag: false, cbl: null })) };
+  return { ...state, players: state.players.map((p) => ({ ...p, notes: 0, warns: 0, kicks: 0, bans: 0, flag: false, cbl: null, vac: false })) };
 }
 
 function artList(dataDir) {
@@ -77,7 +77,7 @@ function artList(dataDir) {
 // ID2: beyefendi
 // ID: Mia
 export function createPanelServer(deps) {
-  const { auth, actions, tracker, store, rules, shuffle, schedule, notifier, integrations, mapPool, configFile, getLayers, restart, options, uiDir, tls } = deps;
+  const { auth, actions, tracker, store, rules, shuffle, schedule, notifier, integrations, lists, mapPool, configFile, getLayers, restart, options, uiDir, tls } = deps;
   const streams = new Set();
   const secure = !!tls || !!options.secureCookie;
   const cookieName = secure ? '__Host-sa_session' : 'sa_session';
@@ -257,17 +257,27 @@ export function createPanelServer(deps) {
     if (may(user, 'server.settings')) page.settings = { maxPlayers: tracker.server.maxPlayers || null };
     if (may(user, 'server.password')) page.password = { blocked: await actions.passwordBlock() };
     if (may(user, 'messages.schedule')) page.schedule = schedule.items;
+    if (may(user, 'whitelist.manage')) page.whitelist = { entries: lists.whitelist(), published: !!lists.paths().whitelist };
     return page;
   }
 
   async function serverChange(user, body, ip) {
     const op = String(body.op ?? '');
-    const need = { schedule: 'messages.schedule', password: 'server.password' };
+    const need = { schedule: 'messages.schedule', password: 'server.password', whitelistAdd: 'whitelist.manage', whitelistRemove: 'whitelist.manage' };
     if (!has(need, op)) fail('Unknown change.');
     if (!may(user, need[op])) fail('You do not have permission for this.', 403);
     if (op === 'schedule') {
       const items = schedule.save(body.items);
       audit(user.name, 'Announcements', `${items.filter((i) => i.enabled).length} on, ${items.length} saved`);
+    } else if (op === 'whitelistAdd') {
+      const id = String(body.id ?? '').trim();
+      const online = tracker.server.players.find((p) => p.eosID === id || p.steamID === id);
+      const name = online?.name || store.player(online?.eosID || id).name || id;
+      lists.addWhitelist({ id: online?.eosID || id, steamID: online?.steamID || (/^\d{17}$/.test(id) ? id : null), name,
+        note: cleanText(body.note, 200), days: body.days, by: user.name });
+      audit(user.name, 'Whitelist add', name, body.days ? `${body.days} days` : 'for ever');
+    } else if (op === 'whitelistRemove') {
+      audit(user.name, 'Whitelist remove', lists.removeWhitelist(body.id).name);
     } else {
       await auth.confirm(user, body.confirmPassword, ip);
       await actions.setPassword(user, body.password);
@@ -294,6 +304,15 @@ export function createPanelServer(deps) {
       tracker.changed();
     } else if (op === 'cblTest') {
       await integrations.test();
+    } else if (op === 'steam') {
+      await auth.confirm(user, body.confirmPassword, ip);
+      const saved = integrations.save({ steam: body.change });
+      // the key itself is never written down
+      audit(user.name, 'Steam ban check', saved.steam.enabled ? 'on' : 'off', body.change?.key === undefined ? '' : 'key changed');
+      if (saved.steam.enabled) for (const p of tracker.server.players) integrations.checkSteam(p);
+      tracker.changed();
+    } else if (op === 'steamTest') {
+      await integrations.testSteam();
     } else fail('Unknown change.');
     return integrationsPage();
   }
@@ -340,6 +359,35 @@ export function createPanelServer(deps) {
     return poolPage(user);
   }
 
+  // ---------- the server's own lists ----------
+  // the bans in Bans.cfg, each with the name the panel knows for the ID
+  function bansPage() {
+    if (lists.status() !== 'ready') return { status: lists.status(), bans: [], other: 0 };
+    const names = new Map(tracker.server.players.flatMap((p) => [[p.eosID, p.name], [p.steamID, p.name]]));
+    const { bans, other } = lists.bans();
+    return { status: 'ready', other, bans: bans.map((b) => ({ ...b, name: names.get(b.id) || store.player(b.id).name || null })) };
+  }
+  const listsPage = () => ({ status: lists.status(), paths: lists.paths(),
+    subscriptions: lists.status() === 'ready' ? lists.subscriptions() : [] });
+
+  async function listsChange(user, body, ip) {
+    const op = String(body.op ?? '');
+    if (!['publish', 'subscribe', 'unsubscribe'].includes(op)) fail('Unknown change.');
+    await auth.confirm(user, body.confirmPassword, ip);
+    if (op === 'publish') {
+      lists.publish(String(body.kind), body.on === true, body.renew === true);
+      // the address holds a secret, so only the fact is written down
+      audit(user.name, 'Published list', String(body.kind), body.on === true ? (body.renew === true ? 'new address' : 'on') : 'off');
+    } else if (op === 'subscribe') {
+      lists.subscribe(body.url);
+      audit(user.name, 'Ban list added', cleanText(body.url, 80));
+    } else {
+      lists.unsubscribe(body.url);
+      audit(user.name, 'Ban list removed', cleanText(body.url, 80));
+    }
+    return listsPage();
+  }
+
   const staffPage = (user) => ({ ...auth.staff(user), catalog: Object.values(PERMISSIONS),
     ranks: Object.fromEntries(Object.entries(RANKS).map(([id, r]) => [id, r])) });
 
@@ -358,6 +406,12 @@ export function createPanelServer(deps) {
     const where = url.pathname;
 
     if (where === '/robots.txt') return sendText(res, 200, 'User-agent: *\nDisallow: /\n');
+    // the two lists a game server reads: no sign in, only the secret in the address, only IDs and times
+    const listed = req.method === 'GET' && /^\/list\/(bans|whitelist)\/([a-f0-9]{48})\.cfg$/.exec(where);
+    if (listed) {
+      const text = lists.serve(listed[1], listed[2]);
+      return text === null ? sendText(res, 404, 'Not found.') : sendText(res, 200, `${text}\n`);
+    }
     if (CRAWLERS.test(String(req.headers['user-agent'] || ''))) return sendText(res, 403, 'Forbidden.');
 
     if (req.method === 'GET' && has(UI, where)) {
@@ -470,12 +524,14 @@ export function createPanelServer(deps) {
       if (where === '/api/records/match') return may(user, 'matches.view') ? send(res, 200, matchPage(user, url.searchParams.get('id'))) : denied();
       if (where === '/api/moderation') return may(user, 'notes.view') ? send(res, 200, moderationPage()) : denied();
       if (where === '/api/integrations') return may(user, 'notify.manage') ? send(res, 200, integrationsPage()) : denied();
+      if (where === '/api/serverbans') return may(user, 'notes.view') ? send(res, 200, bansPage()) : denied();
+      if (where === '/api/lists') return may(user, 'lists.manage') ? send(res, 200, listsPage()) : denied();
       if (where === '/api/player') {
         const id = url.searchParams.get('id') || '';
         const record = store.player(id);
         const totals = may(user, 'matches.view') ? store.totals(id) : null;
-        return send(res, 200, may(user, 'notes.view') ? { ...record, totals, cbl: integrations.cbl(id) }
-          : { name: record.name, firstSeen: record.firstSeen, notes: [], history: [], flag: null, totals, cbl: null, hidden: true });
+        return send(res, 200, may(user, 'notes.view') ? { ...record, totals, cbl: integrations.cbl(id), steam: integrations.steam(id) }
+          : { name: record.name, firstSeen: record.firstSeen, notes: [], history: [], flag: null, totals, cbl: null, steam: null, hidden: true });
       }
       if (where === '/api/staff') return mayStaff(user) ? send(res, 200, staffPage(user)) : denied();
       if (where === '/api/ranks') {
@@ -515,6 +571,19 @@ export function createPanelServer(deps) {
       return send(res, 200, await recordsChange(user, body, ip));
     }
     if (where === '/api/server') return send(res, 200, await serverChange(user, body, ip));
+    if (where === '/api/serverbans') {
+      if (!may(user, 'bans.lift') || !may(user, 'notes.view')) return denied();
+      if (body.op !== 'lift') fail('Unknown change.');
+      await auth.confirm(user, body.confirmPassword, ip);
+      const gone = lists.lift(String(body.key));
+      const name = store.player(gone.id).name || gone.id;
+      audit(user.name, 'Ban removed', name, gone.reason);
+      return send(res, 200, bansPage());
+    }
+    if (where === '/api/lists') {
+      if (!may(user, 'lists.manage')) return denied();
+      return send(res, 200, await listsChange(user, body, ip));
+    }
     if (where === '/api/integrations') {
       if (!may(user, 'notify.manage')) return denied();
       return send(res, 200, await integrationsChange(user, body, ip));

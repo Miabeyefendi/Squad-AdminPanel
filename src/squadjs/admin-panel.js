@@ -11,6 +11,7 @@ import { Auth, ensureDefaultAdmin, loadUsers } from './admin-panel/auth.js';
 import { ConfigFile } from './admin-panel/config-file.js';
 import { createPanelServer, isLoopback } from './admin-panel/http.js';
 import { Integrations } from './admin-panel/integrations.js';
+import { ServerLists } from './admin-panel/lists.js';
 import { MapPool, findConfigDir } from './admin-panel/mappool.js';
 import { Notifier } from './admin-panel/notify.js';
 import { Rules } from './admin-panel/rules.js';
@@ -43,7 +44,7 @@ export default class AdminPanel extends BasePlugin {
       idleMinutes: { required: false, description: 'Sign out after this long without a request.', default: 60 },
       allowRestart: { required: false, description: 'Lets the owner stop SquadJS from the panel. Only useful when a service manager starts it again.', default: false },
       dataDir: { required: false, description: 'Folder for users, notes, rules and logs, relative to the SquadJS folder.', default: './admin-panel-data' },
-      serverConfigDir: { required: false, description: 'The game server\'s ServerConfig folder, for Smart Map Pool. Empty: found next to the game log when SquadJS reads it on this machine.', default: '' },
+      serverConfigDir: { required: false, description: 'The game server\'s ServerConfig folder, for Smart Map Pool, server bans and ban lists. Empty: found next to the game log when SquadJS reads it on this machine.', default: '' },
       configFile: { required: false, description: 'SquadJS config file the Plugins page edits, relative to the SquadJS folder.', default: './config.json' },
       retentionDays: { required: false, description: 'Days to keep logs until the owner sets it on the Records page. 0 keeps them forever.', default: 90 },
       sessionHours: { required: false, description: 'How long a sign in lasts.', default: 12 },
@@ -68,6 +69,7 @@ export default class AdminPanel extends BasePlugin {
       this.store = new Store(vault, { retentionDays: +o.retentionDays || 0 });
       this.schedule = new Schedule({ server: this.server, vault, store: this.store });
       this.mapPool = new MapPool({ vault, dir: findConfigDir({ option: o.serverConfigDir, server: this.server, root: ROOT }) });
+      this.lists = new ServerLists({ vault, dir: this.mapPool.dir });
       this.notifier = new Notifier({ vault, serverName: () => this.server.serverName || 'Squad server' });
       this.integrations = new Integrations({ vault });
     } catch (err) {
@@ -97,6 +99,7 @@ export default class AdminPanel extends BasePlugin {
       mapPool: this.mapPool,
       notifier: this.notifier,
       integrations: this.integrations,
+      lists: this.lists,
       shuffle: this.shuffle,
       tracker: this.tracker,
       store: this.store,

@@ -2,7 +2,7 @@
 
 # 📖 Squad Admin Panel Rehberi
 
-**v1.4.0 · Son güncelleme 2026-11-28**
+**v1.5.0 · Son güncelleme 2026-11-28**
 
 [English](./SETUP.md) · **Türkçe**
 
@@ -136,7 +136,7 @@ Takılırsan: [SquadJS'in resmi kurulum belgesi](https://github.com/Team-Silver-
 
 ### Adım 3: Panel dosyalarını kopyala
 
-1. [Panelin son sürüm sayfasından](https://github.com/Miabeyefendi/Squad-AdminPanel/releases/latest) `Squad-AdminPanel-v1.4.0.zip` dosyasını indir.
+1. [Panelin son sürüm sayfasından](https://github.com/Miabeyefendi/Squad-AdminPanel/releases/latest) `Squad-AdminPanel-v1.5.0.zip` dosyasını indir.
 2. Zip'i aç. İçinde **iki şey** var: `admin-panel.js` dosyası ve `admin-panel` klasörü.
 3. İkisini birden şuraya kopyala: `C:\SquadJS\squad-server\plugins\`
 
@@ -152,7 +152,7 @@ C:\SquadJS\squad-server\plugins\
 └── (SquadJS'in kendi eklentileri)
 ```
 
-**Yanlış:** `plugins\Squad-AdminPanel-v1.4.0\admin-panel.js` (araya fazladan klasör girmiş, o klasörü kaldır, içindekileri `plugins` içine taşı).
+**Yanlış:** `plugins\Squad-AdminPanel-v1.5.0\admin-panel.js` (araya fazladan klasör girmiş, o klasörü kaldır, içindekileri `plugins` içine taşı).
 
 ---
 
@@ -513,6 +513,21 @@ Hayır. SquadJS hangi bilgisayardaysa o açık olmalı. Sürekli çalışsın is
 - **Maç kaydı:** genel bakıştaki hızlı işlemlerde **Bu maçı kaydet** oyun sunucusunda demo kaydı başlatır (`AdminDemoRec`, Squad 10.6 ve sonrası), üstte REC işareti çıkar. Dosyayı panel değil oyun kendi klasörüne yazar. Yetki: **Start and stop a recording of the match**. Gerçek sunucuda henüz denenmedi.
 - **Bağlantılar** (API ile çalışanlar altında) dış servisleri toplar. **Discord bildirimleri** Sunucu sayfasından buraya taşındı; kayıtlı adres yerinde kalır. **Community Ban List** varsayılan olarak kapalıdır; açılınca giren her oyuncunun Steam ID'si (Steam ID'si olmayanların Epic ID'si) communitybanlist.com'a gönderilir, cevap yalnızca bellekte tutulur. Uyarı seviyesine ulaşan oyuncular CBL işareti alır. İkisi de sunucu sahibinin **Integrations** yetkisini ister.
 - **1.3.0'dan güncellerken:** rütbe varsayılanlarını daha önce değiştirdiysen yeni yetkiler onlara kendiliğinden eklenmez. **Rütbeler** sayfasından işaretle.
+
+---
+
+## Sunucu banları, ortak listeler, whitelist, admin kamerası ve Steam (1.5.0)
+
+- **Klasör:** sunucu banları ve listeler oyun sunucusunun `SquadGame/ServerConfig` klasörünü ister. SquadJS oyun sunucusu makinesinde `logReaderMode: "tail"` ile çalışıyorsa kendiliğinden bulunur; değilse AdminPanel satırına `serverConfigDir` yaz.
+- **Sunucu banları** (Ban ve işaretler): `Bans.cfg` satırları ve bitiş zamanları. **Banı kaldır** önce `<dataDir>/server-backup/` içine kopya alır, sonra yalnızca o satırı siler. Oyunun fark etmesi için yeniden başlatma gerekebilir. **ID ile banla** sunucuda olmayan oyuncuya ban gönderir. Yetki: **Remove a ban from Bans.cfg**.
+- **Ortak listeler** (sunucu sahibi): `RemoteBanListHosts.cfg` içine `https` adresi ekle ya da çıkar. **Bu sunucunun banlarını paylaş** yalnızca oyuncu ID'si ve ban bitişini veren gizli bir adres üretir (`/list/bans/<gizli>.cfg`). Okuyacak sunucunun `RemoteBanListHosts.cfg` dosyasına yaz. Adresi bilen herkes listeyi okur; **Yeni adres** eskisini kapatır.
+- **Adrese erişim:** panel `127.0.0.1` dinler. Aynı makinedeki oyun sunucusu `http://127.0.0.1:8170/list/...` kullanabilir; başka makine için HTTPS proxy ve host adının `allowedHosts` içinde olması gerekir.
+- **Whitelist** (Sunucu sayfası): buradaki oyunculara yalnızca reserved slot verilir. Adresini Ortak listeler'den aç ve `RemoteAdminListHosts.cfg` içine yaz. Yetki: **Whitelist and reserved slots**.
+- **Admin kamerası:** giriş ve çıkış, geçen süreyle admin loguna yazılır.
+- **Oyun içi not:** Kurallar'da **Admin chat'ten oyuncu notu** kuralını aç. Sunucu admini admin chat'e `!note isim yazı` yazar; cevabı yalnızca o görür.
+- **Steam** (Bağlantılar): https://steamcommunity.com/dev/apikey adresinden anahtar al, yapıştır, kontrolü işaretle ve kaydet. Anahtar şifreli saklanır. VAC ya da oyun banı olan oyuncu VAC işareti alır.
+- **Gerçek sunucuda denenmedi:** Squad bu adresleri kabul ediyor mu, ne sıklıkla yeniden okuyor, ulaşılamazsa ne oluyor ve kaldırılan ban yeniden başlatmadan işliyor mu.
+- **1.4.0'dan güncellerken:** rütbe varsayılanlarını daha önce değiştirdiysen yeni yetkileri **Rütbeler** sayfasından işaretle.
 
 ---
 

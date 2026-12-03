@@ -50,10 +50,10 @@ function attention() {
   for (const s of squads.filter((q) => q.copycat)) {
     items.push({ kind: t('Check squad'), body: html`<span class="line"><b>${t('Two squads are named Command Squad on team {n}', { n: s.team })}</b></span><span class="sub xs">${t("Squad {n} is the newer one. The panel treats the other as the commander's squad.", { n: s.id })}</span>`, side: html`<button class="btn small" data-go="players">${t('Squads')}</button>` });
   }
-  const watched = players.filter((p) => p.flag || p.cbl);
+  const watched = players.filter((p) => p.flag || p.cbl || p.vac);
   if (watched.length) {
     items.push({ kind: t('Watch'), strong: true,
-      body: html`<span class="line">${watched.slice(0, 6).map((p) => html`<button class="chipbtn" data-player="${p.id}">${mark(p.team)}${watchMarks(p)}${p.name}</button>`)}${watched.length > 6 ? html`<span class="sub xs">${t('+{n} more', { n: watched.length - 6 })}</span>` : ''}</span><span class="sub xs">${t('{count} on the watchlist or the Community Ban List are on the server', { count: plural(watched.length, 'player') })}</span>`,
+      body: html`<span class="line">${watched.slice(0, 6).map((p) => html`<button class="chipbtn" data-player="${p.id}">${mark(p.team)}${watchMarks(p)}${p.name}</button>`)}${watched.length > 6 ? html`<span class="sub xs">${t('+{n} more', { n: watched.length - 6 })}</span>` : ''}</span><span class="sub xs">${t('{count} watched or carrying a ban mark are on the server', { count: plural(watched.length, 'player') })}</span>`,
       side: html`<button class="btn small" data-go="watch">${t('Watchlist')}</button>` });
   }
   const noKit = players.filter(missingKit);
@@ -109,7 +109,7 @@ function commanders() {
 }
 
 function recentAdmin() {
-  const rows = S.logs.admin.filter((r) => !/^Login/.test(r.action)).slice(-7).reverse();
+  const rows = S.logs.admin.filter((r) => !/^(Login|Admin camera)/.test(r.action)).slice(-7).reverse();
   return section(t('Recent admin actions'), html`<ul class="feed">${rows.length ? rows.map((r) => html`<li><span class="sub xs mono">${clock(r.at)}</span><span class="tag ${/Kick|Ban/.test(r.action) ? 'solid' : ''}">${tAction(r.action)}</span><span class="grow"><b>${r.target}</b>${r.reason ? html` <span class="sub">${r.reason}</span>` : ''}</span><span class="sub xs">${r.by}</span></li>`) : html`<li class="empty">${t('Nothing yet.')}</li>`}</ul>`, html`<button class="btn ghost small" data-golog="admin">${t('Open log')}</button>`);
 }
 

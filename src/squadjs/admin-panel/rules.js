@@ -14,7 +14,9 @@ export const RULE_DEFAULTS = {
   slKit: { enabled: false, warnAfterMinutes: 3, removeAfterMinutes: 0, minPlayers: 30,
     warnMessage: 'Squad leaders have to take the squad leader kit.' },
   lockedSquad: { enabled: false, minMembers: 3, warnAfterMinutes: 5, disbandAfterMinutes: 0, minPlayers: 40,
-    warnMessage: 'Your locked squad is too small. Unlock it or it will be disbanded.' }
+    warnMessage: 'Your locked squad is too small. Unlock it or it will be disbanded.' },
+  // not a punishment: server admins write player notes from the game's admin chat
+  gameNotes: { enabled: false }
 };
 // "USA_SL_01", "RGF_SLCrewman_01" and "BAF_SLPilot_01" are squad leader kits
 export const isLeaderKit = (role) => /(^|[_ ])SL/.test(String(role));
@@ -115,7 +117,27 @@ export class Rules {
     }
   }
 
+  // "!note <part of a name> <text>" in admin chat, from a server admin; the answer comes back to them
+  async onNote(info) {
+    const admin = info.player;
+    if (!this.config.gameNotes.enabled || info.chat !== 'ChatAdmin' || !admin?.eosID || !this.exempt(admin.eosID)) return;
+    const m = /^!note(?:\s+(\S+)(?:\s+(.+))?)?$/i.exec(String(info.message || '').trim());
+    if (!m) return;
+    const tell = (text) => accepted(this.server.rcon.warn(admin.eosID, cleanText(text))).catch(() => {});
+    const [, part, text] = m;
+    if (!part || !cleanText(text)) return tell('Write: !note <name> <text>');
+    const q = part.toLowerCase();
+    const exact = this.server.players.filter((p) => p.name.toLowerCase() === q);
+    const found = exact.length ? exact : this.server.players.filter((p) => p.name.toLowerCase().includes(q));
+    if (found.length !== 1) return tell(found.length ? `${found.length} players match "${part}". Be more exact.` : `No player matches "${part}".`);
+    const [target] = found;
+    this.store.addNote(target.eosID, `${admin.name} (in game)`, cleanText(text));
+    this.store.log('admin', { by: admin.name, action: 'Note', target: target.name, reason: cleanText(text) });
+    return tell(`Note saved for ${target.name}.`);
+  }
+
   async onChat(info) {
+    await this.onNote(info);
     const rule = this.config.chatFilter;
     const player = info.player;
     if (!rule.enabled || !player?.eosID || info.chat === 'ChatAdmin' || this.exempt(player.eosID)) return;

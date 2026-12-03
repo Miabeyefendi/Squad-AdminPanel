@@ -8,6 +8,20 @@ All notable changes to **Squad-AdminPanel** are recorded here. The format follow
 
 ---
 
+## [1.5.0] - 2026-12-03
+
+Checked with automated tests and real SquadJS against an emulated game and made up server files, not on a live server.
+
+### Added
+
+- Bans & flags > Server bans: the bans in `Bans.cfg`, remove one (a copy is kept), ban by ID.
+- Bans & flags > Shared lists: add and remove remote ban lists, and offer your running bans at a secret address (IDs and times only, off by default).
+- Server > Whitelist: reserved slots, offered to the game as a list that holds the reserve right only.
+- Admin camera use in the admin log.
+- Player notes from the game's admin chat (`!note`), a rule that starts off.
+- Integrations > Steam: VAC and game ban check with your own Steam Web API key, off by default.
+- Rights: remove a ban from Bans.cfg, whitelist, shared lists.
+
 ## [1.4.0] - 2026-11-30
 
 Checked with automated tests and real SquadJS against an emulated game, not on a live server.
@@ -92,6 +106,7 @@ First release. Not yet tested on a live match with players.
 
 - Salted scrypt password hashes, brute force protection, AES-256-GCM encrypted data, strict Content-Security-Policy, cross-site and host name checks, no-index headers.
 
+[1.5.0]: https://github.com/Miabeyefendi/Squad-AdminPanel/releases/tag/v1.5.0
 [1.4.0]: https://github.com/Miabeyefendi/Squad-AdminPanel/releases/tag/v1.4.0
 [1.3.0]: https://github.com/Miabeyefendi/Squad-AdminPanel/releases/tag/v1.3.0
 [1.2.0]: https://github.com/Miabeyefendi/Squad-AdminPanel/releases/tag/v1.2.0

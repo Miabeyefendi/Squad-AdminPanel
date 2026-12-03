@@ -119,6 +119,13 @@ function cblLine(record, p, id) {
   const text = c.listed ? t('{points} points, {active} active and {expired} expired bans', { points: c.points, active: c.active, expired: c.expired }) : t('Not listed');
   return html`<div class="line"><span class="tag ${c.warn ? 'solid' : ''}">CBL</span><span class="${c.warn ? 'strong' : 'sub'}">${text}</span><a class="linkbtn xs" href="${look}" target="_blank" rel="noopener noreferrer">${t('Open on communitybanlist.com')}</a></div>`;
 }
+// what Steam said, when that integration is on
+function steamLine(record) {
+  const s = record.steam;
+  if (!s) return '';
+  const text = s.warn ? t('{vac} VAC and {game} game bans, the last {days} days ago', { vac: s.vac, game: s.game, days: s.days }) : t('No VAC or game ban');
+  return html`<div class="line"><span class="tag ${s.warn ? 'solid' : ''}">Steam</span><span class="${s.warn ? 'strong' : 'sub'}">${text}</span></div>`;
+}
 // sums of all the stored matches
 function totalsLine(totals) {
   if (!totals?.matches) return '';
@@ -137,7 +144,7 @@ export async function openPlayer(id) {
     ? html`<button class="btn tall ${cls}" data-card="${action}" ${online && !p ? html`disabled` : ''}>${label}</button>` : '');
   put($('#playercard'), html`
     <div class="cardhead"><div class="stack2"><span class="cap">${t('Player')}</span><h2 id="pn">${p ? rankBadge(p) : ''}<span class="${p ? nameClass(p) : ''}">${name}</span></h2><div class="idrow"><button class="btn small" data-copy="${id}">${t('Copy EOS ID')}</button>${p?.steamID ? html`<button class="btn small" data-copy="${p.steamID}">${t('Copy Steam ID')}</button>` : ''}</div><span class="sub xs">${p ? `${t('Team {n}', { n: p.team })} ${teamName(p.team)} · ${squadText(p)} · ${p.role}` : t('Not on the server. The game may refuse a kick or ban now; you will see its answer.')}</span></div><button class="btn ghost" data-close aria-label="${t('Close')}" autofocus>${t('Close')}</button></div>
-    ${watchBox(record)}${cblLine(record, p, id)}
+    ${watchBox(record)}${cblLine(record, p, id)}${steamLine(record)}
     ${stats.length ? html`<div class="stats">${stats.map(([a, b]) => html`<div class="stat"><span class="sub xs">${a}</span><span class="mono statv">${b}</span></div>`)}</div>` : ''}
     ${totalsLine(record.totals)}
     ${teamkillsOf(id)}

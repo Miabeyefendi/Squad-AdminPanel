@@ -40,10 +40,24 @@ function cbl() {
     </form></div>`;
 }
 
+function steam() {
+  const s = data.steam;
+  return html`<div class="tile">${head(t('Steam VAC and game bans'), s.enabled, t('Asks Steam whether a joining player has a VAC or game ban. When on, the Steam ID of each player who joins is sent to api.steampowered.com with your key. Players without a Steam ID are not checked.'), link('https://steamcommunity.com/dev/apikey', t('Get a Steam Web API key')))}
+    ${s.problem ? html`<span class="tag warnish wrapany" role="alert">${t(s.problem)}</span>` : ''}
+    <form data-form="steam" class="stack16" novalidate autocomplete="off">
+      <label class="tick"><input type="checkbox" name="enabled" ${s.enabled ? html`checked` : ''}><b>${t('Check players with Steam')}</b></label>
+      <div class="ruleform"><label class="wide">${t('Steam Web API key')}<input class="field mono" type="password" name="key" autocomplete="new-password" placeholder="${s.set ? t('Saved, ends in {tail}. Type to replace.', { tail: s.tail }) : ''}"></label></div>
+      <span class="sub xs">${t('The key is stored encrypted and never shown again. A player with a ban gets a VAC mark.')}</span>
+      <div class="line"><button class="btn pri">${t('Save…')}</button>${s.set ? html`<button type="button" class="btn" data-test="steam">${t('Test the connection')}</button><button type="button" class="btn ghost" data-dropkey>${t('Delete the key')}</button>` : ''}
+        <span class="sub xs">${s.enabled ? t('{n} players checked since the panel started', { n: s.asked.toLocaleString(LOCALE) }) : ''}</span></div>
+    </form></div>`;
+}
+
 // id, name, what it needs to work, the card, on or off
 const PARTS = [
   ['discord', t('Discord notices'), t('Needs a webhook address'), discord, () => data.notify.enabled],
-  ['cbl', 'Community Ban List', t('No key needed'), cbl, () => data.cbl.enabled]
+  ['cbl', 'Community Ban List', t('No key needed'), cbl, () => data.cbl.enabled],
+  ['steam', 'Steam', t('Needs a Steam Web API key'), steam, () => data.steam.enabled]
 ];
 function sideList() {
   if (!PARTS.some(([id]) => id === part)) part = PARTS[0][0];
@@ -73,7 +87,7 @@ export default {
   title: t('Integrations'),
   shell: () => html`<div class="tile intro"><div class="stack2 grow"><h2>${t('Services that work over an API')}</h2><span class="sub">${t('Outside websites the panel talks to over their API. All are off until you switch them on, and each says what it needs and what it sends. SquadJS plugins are on the Plugins page.')}</span></div></div>
     <div class="navsplit wide-list"><div class="sidelist listcol" id="in-list" role="tablist" aria-label="${t('Integrations')}"></div>
-    <div class="stackcol"><div id="in-discord"></div><div id="in-cbl"></div></div></div>`,
+    <div class="stackcol"><div id="in-discord"></div><div id="in-cbl"></div><div id="in-steam"></div></div></div>`,
   wire(root) {
     root.addEventListener('submit', (e) => {
       e.preventDefault();
@@ -81,6 +95,10 @@ export default {
       if (form.dataset.form === 'notify') {
         const body = notifyChange(form);
         ask({ title: t('Save the Discord settings?'), fields: confirmField(), ok: t('Save'), run: (v) => change({ op: 'notify', change: body, confirmPassword: v.confirmPassword }) });
+      } else if (form.dataset.form === 'steam') {
+        const key = form.elements.key.value.trim();
+        const body = { enabled: form.elements.enabled.checked, ...(key ? { key } : {}) };
+        ask({ title: t('Save the Steam settings?'), text: body.enabled ? t('From now on the Steam ID of each player on the server is sent to Steam.') : '', fields: confirmField(), ok: t('Save'), run: (v) => change({ op: 'steam', change: body, confirmPassword: v.confirmPassword }) });
       } else if (form.dataset.form === 'cbl') {
         const body = { enabled: form.elements.enabled.checked, threshold: Number(form.elements.threshold.value) };
         ask({ title: t('Save the Community Ban List settings?'), text: body.enabled ? t('From now on the ID of each player on the server is sent to communitybanlist.com.') : t('Nothing more is sent, and what came back is forgotten.'),
@@ -97,11 +115,13 @@ export default {
       } else if (d.test) {
         b.disabled = true;
         try {
-          await change({ op: d.test === 'cbl' ? 'cblTest' : 'notifyTest' });
-          toast(d.test === 'cbl' ? t('Community Ban List answered.') : t('Test message sent.'));
+          await change({ op: `${d.test}Test` });
+          toast(d.test === 'cbl' ? t('Community Ban List answered.') : d.test === 'steam' ? t('Steam answered.') : t('Test message sent.'));
         } finally {
           b.disabled = false;
         }
+      } else if (d.dropkey !== undefined) {
+        ask({ title: t('Delete the Steam key?'), fields: confirmField(), ok: t('Delete'), danger: true, run: (v) => change({ op: 'steam', change: { key: '' }, confirmPassword: v.confirmPassword }) });
       } else if (d.forget !== undefined) {
         ask({ title: t('Delete the webhook address?'), fields: confirmField(), ok: t('Delete'), danger: true, run: (v) => change({ op: 'notify', change: { enabled: false, url: '' }, confirmPassword: v.confirmPassword }) });
       }
