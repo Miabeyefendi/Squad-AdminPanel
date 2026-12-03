@@ -20,7 +20,7 @@ Syntax and access levels follow the [Server Administration](https://squad.fandom
 |---|---|---|---|
 | `AdminKick <NameOrSteamId> <Reason>` | Kicks a player | `kick` | Player card, **Kick** |
 | `AdminKickById <Id> <Reason>` | Kicks by player number | `kick` | same |
-| `AdminBan <NameOrSteamId> <Length> <Reason>` | Bans a player. Length: `0` permanent, `1d` one day, `1M` one month | `ban` | Player card, **Ban** (1 hour, 1 day, 7 days, 30 days or permanent) |
+| `AdminBan <NameOrSteamId> <Length> <Reason>` | Bans a player. Length: `0` permanent, `1d` one day, `1M` one month | `ban` | Player card, **Ban** (1 hour, 1 day, 7 days, 30 days or permanent). The game refuses a player it cannot find; the panel then offers to write `Bans.cfg` |
 | `AdminBanById <Id> <Length> <Reason>` | Bans by player number | `ban` | same |
 | `AdminWarn <NameOrSteamId> <Reason>` | Shows a warning on the player's screen | `kick` | Player card, **Warn** or **Message** |
 | `AdminWarnById <Id> <Reason>` | Warns by player number | `kick` | same |
@@ -52,8 +52,8 @@ Syntax and access levels follow the [Server Administration](https://squad.fandom
 | `AdminSetNextLayer <LayerName>` | Sets the next layer | `changemap` | **Map**, Set as next |
 | `AdminEndMatch` | Ends the match | `pause` | **End match** |
 | `AdminRestartMatch` | Restarts the match | `pause` | **Restart match** |
-| `AdminDemoRec <Name>` | Starts a demo recording on the game server (Squad 10.6 or later) | not checked | **Record this match** (not yet tried on a real server) |
-| `AdminDemoStop` | Stops the demo recording | not checked | **Stop recording** (not yet tried on a real server) |
+| `AdminDemoRec <Name>` | Starts a demo recording on the game server (Squad 10.6 or later) | not checked | **Record this match** (command tried on an empty v10.6.3 server) |
+| `AdminDemoStop` | Stops the demo recording | not checked | **Stop recording** (command tried on an empty v10.6.3 server) |
 | `AdminPauseMatch` / `AdminUnpauseMatch` | Pauses and resumes | `pause` | not in the panel |
 
 A layer name is the map, mode and version together, such as `Narva_RAAS_v1`. On current versions factions can follow it; the panel's map picker builds that line for you.

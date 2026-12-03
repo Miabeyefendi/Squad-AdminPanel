@@ -94,6 +94,17 @@ export class ServerLists {
     return parseBans(gone[0]).bans[0];
   }
 
+  // For a player the game refuses to ban because it does not know them: one line at the end of the file.
+  add({ id, seconds, reason }) {
+    if (typeof id !== 'string' || !ID.test(id)) fail('Invalid player ID.');
+    const key = id.toLowerCase();
+    if (this.bans().bans.some((b) => b.id === key && b.active)) fail('That player already has a running ban in Bans.cfg.', 409);
+    const before = this.read(BANS);
+    const eol = eolOf(before);
+    const until = seconds ? Math.floor(this.now() / 1000) + seconds : 0;
+    this.change(BANS, before, `${before}${before && !before.endsWith('\n') ? eol : ''}${key}:${until} //${reason}${eol}`);
+  }
+
   // ---------- ban lists from elsewhere ----------
   subscriptions() {
     return this.read(REMOTE_BANS).split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !l.startsWith('//'));

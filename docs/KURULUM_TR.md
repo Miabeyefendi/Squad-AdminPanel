@@ -2,7 +2,7 @@
 
 # 📖 Squad Admin Panel Rehberi
 
-**v1.5.0 · Son güncelleme 2026-11-28**
+**v1.5.1 · Son güncelleme 2026-12-03**
 
 [English](./SETUP.md) · **Türkçe**
 
@@ -136,7 +136,7 @@ Takılırsan: [SquadJS'in resmi kurulum belgesi](https://github.com/Team-Silver-
 
 ### Adım 3: Panel dosyalarını kopyala
 
-1. [Panelin son sürüm sayfasından](https://github.com/Miabeyefendi/Squad-AdminPanel/releases/latest) `Squad-AdminPanel-v1.5.0.zip` dosyasını indir.
+1. [Panelin son sürüm sayfasından](https://github.com/Miabeyefendi/Squad-AdminPanel/releases/latest) `Squad-AdminPanel-v1.5.1.zip` dosyasını indir.
 2. Zip'i aç. İçinde **iki şey** var: `admin-panel.js` dosyası ve `admin-panel` klasörü.
 3. İkisini birden şuraya kopyala: `C:\SquadJS\squad-server\plugins\`
 
@@ -152,7 +152,7 @@ C:\SquadJS\squad-server\plugins\
 └── (SquadJS'in kendi eklentileri)
 ```
 
-**Yanlış:** `plugins\Squad-AdminPanel-v1.5.0\admin-panel.js` (araya fazladan klasör girmiş, o klasörü kaldır, içindekileri `plugins` içine taşı).
+**Yanlış:** `plugins\Squad-AdminPanel-v1.5.1\admin-panel.js` (araya fazladan klasör girmiş, o klasörü kaldır, içindekileri `plugins` içine taşı).
 
 ---
 
@@ -510,7 +510,7 @@ Hayır. SquadJS hangi bilgisayardaysa o açık olmalı. Sürekli çalışsın is
 - **Menü:** sayfalar Canlı, Maç, Denetim, Geçmiş, Sunucu, API ile çalışanlar ve Erişim başlıklarında toplandı. Her şeyin tek bir yeri var.
 - **Ban ve işaretler** her oyuncunun şu anki durumunu gösterir: süren ya da bitmiş ban, sebebiyle izleme listesi, uyarı, kick ve ban sayıları ve son üç sebep. Bir oyuncuyu kartından izleme listesine ekle (**İzleme listesine ekle**). İzlenen oyuncuların adının yanında her yerde göz işareti olur ve sunucudayken **Needs attention** bölümünde görünürler. Oyuncuya söylenmez. Yetki: **Add and remove players on the watchlist**; listeyi okumak için oyuncu notlarını okuma yetkisi gerekir.
 - **Kayıtlar** geçmiştir: gün gün **Neler oldu**, kayıtlı maçlardan **Oyuncu istatistikleri** ve biten her maçla **Maça göre**. Bir maça basınca iki takım ve teamkill'leri açılır. Maç round bitince kaydedilir; harita bitmeden değişirse kazanansız kaydedilir; 2 dakikadan kısa maç kaydedilmez. En fazla 1000 maç saklanır. Yetki: **Read match history and player stats**.
-- **Maç kaydı:** genel bakıştaki hızlı işlemlerde **Bu maçı kaydet** oyun sunucusunda demo kaydı başlatır (`AdminDemoRec`, Squad 10.6 ve sonrası), üstte REC işareti çıkar. Dosyayı panel değil oyun kendi klasörüne yazar. Yetki: **Start and stop a recording of the match**. Gerçek sunucuda henüz denenmedi.
+- **Maç kaydı:** genel bakıştaki hızlı işlemlerde **Bu maçı kaydet** oyun sunucusunda demo kaydı başlatır (`AdminDemoRec`, Squad 10.6 ve sonrası), üstte REC işareti çıkar. Dosyayı panel değil oyun yazar: `SquadGame/Saved/Demos/<ad>.replay`. Harita değişince kayıt kendiliğinden durur. Yetki: **Start and stop a recording of the match**. Komutlar boş bir sunucuda denendi.
 - **Bağlantılar** (API ile çalışanlar altında) dış servisleri toplar. **Discord bildirimleri** Sunucu sayfasından buraya taşındı; kayıtlı adres yerinde kalır. **Community Ban List** varsayılan olarak kapalıdır; açılınca giren her oyuncunun Steam ID'si (Steam ID'si olmayanların Epic ID'si) communitybanlist.com'a gönderilir, cevap yalnızca bellekte tutulur. Uyarı seviyesine ulaşan oyuncular CBL işareti alır. İkisi de sunucu sahibinin **Integrations** yetkisini ister.
 - **1.3.0'dan güncellerken:** rütbe varsayılanlarını daha önce değiştirdiysen yeni yetkiler onlara kendiliğinden eklenmez. **Rütbeler** sayfasından işaretle.
 
@@ -519,14 +519,15 @@ Hayır. SquadJS hangi bilgisayardaysa o açık olmalı. Sürekli çalışsın is
 ## Sunucu banları, ortak listeler, whitelist, admin kamerası ve Steam (1.5.0)
 
 - **Klasör:** sunucu banları ve listeler oyun sunucusunun `SquadGame/ServerConfig` klasörünü ister. SquadJS oyun sunucusu makinesinde `logReaderMode: "tail"` ile çalışıyorsa kendiliğinden bulunur; değilse AdminPanel satırına `serverConfigDir` yaz.
-- **Sunucu banları** (Ban ve işaretler): `Bans.cfg` satırları ve bitiş zamanları. **Banı kaldır** önce `<dataDir>/server-backup/` içine kopya alır, sonra yalnızca o satırı siler. Oyunun fark etmesi için yeniden başlatma gerekebilir. **ID ile banla** sunucuda olmayan oyuncuya ban gönderir. Yetki: **Remove a ban from Bans.cfg**.
+- **Sunucu banları** (Ban ve işaretler): `Bans.cfg` satırları ve bitiş zamanları. **Banı kaldır** önce `<dataDir>/server-backup/` içine kopya alır, sonra yalnızca o satırı siler. Oyunun fark etmesi için yeniden başlatma gerekebilir. **ID ile banla** sunucuda olmayan oyuncuya ban gönderir. Oyun bulamadığı oyuncuyu banlamaz; panel o zaman banı `Bans.cfg` dosyasına yazmayı önerir (o süre için ban yetkisi ve parolan gerekir). Yetki: **Remove a ban from Bans.cfg**.
 - **Ortak listeler** (sunucu sahibi): `RemoteBanListHosts.cfg` içine `https` adresi ekle ya da çıkar. **Bu sunucunun banlarını paylaş** yalnızca oyuncu ID'si ve ban bitişini veren gizli bir adres üretir (`/list/bans/<gizli>.cfg`). Okuyacak sunucunun `RemoteBanListHosts.cfg` dosyasına yaz. Adresi bilen herkes listeyi okur; **Yeni adres** eskisini kapatır.
 - **Adrese erişim:** panel `127.0.0.1` dinler. Aynı makinedeki oyun sunucusu `http://127.0.0.1:8170/list/...` kullanabilir; başka makine için HTTPS proxy ve host adının `allowedHosts` içinde olması gerekir.
 - **Whitelist** (Sunucu sayfası): buradaki oyunculara yalnızca reserved slot verilir. Adresini Ortak listeler'den aç ve `RemoteAdminListHosts.cfg` içine yaz. Yetki: **Whitelist and reserved slots**.
 - **Admin kamerası:** giriş ve çıkış, geçen süreyle admin loguna yazılır.
 - **Oyun içi not:** Kurallar'da **Admin chat'ten oyuncu notu** kuralını aç. Sunucu admini admin chat'e `!note isim yazı` yazar; cevabı yalnızca o görür.
 - **Steam** (Bağlantılar): https://steamcommunity.com/dev/apikey adresinden anahtar al, yapıştır, kontrolü işaretle ve kaydet. Anahtar şifreli saklanır. VAC ya da oyun banı olan oyuncu VAC işareti alır.
-- **Gerçek sunucuda denenmedi:** Squad bu adresleri kabul ediyor mu, ne sıklıkla yeniden okuyor, ulaşılamazsa ne oluyor ve kaldırılan ban yeniden başlatmadan işliyor mu.
+- **Oyun listeyi ne zaman okur:** açılışta ve her harita yüklenirken. O anda adrese ulaşılamazsa liste sonraki bir haritaya kadar boş sayılır: SquadJS açık kalsın, hiç düşmemesi gereken bir ban için yalnız ortak listeye güvenme.
+- **Oyuncuyla henüz denenmedi:** listedeki oyuncu gerçekten engelleniyor mu, `Bans.cfg` dosyasından silinen ya da yazılan satır yeniden başlatmadan işliyor mu.
 - **1.4.0'dan güncellerken:** rütbe varsayılanlarını daha önce değiştirdiysen yeni yetkileri **Rütbeler** sayfasından işaretle.
 
 ---

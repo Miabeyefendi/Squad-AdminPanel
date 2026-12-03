@@ -13,6 +13,8 @@ export async function accepted(command) {
 }
 
 export const BAN_LENGTHS = ['1h', '1d', '7d', '30d', '0'];
+export const BAN_SECONDS = { '1h': 3600, '1d': 86400, '7d': 604800, '30d': 2592000, 0: 0 };
+export const banNeed = (length) => (length === '0' ? 'ban.perm' : length === '7d' || length === '30d' ? 'ban.long' : 'ban.short');
 const ID = /^([0-9a-f]{32}|\d{17})$/i;
 const LAYER = /^[A-Za-z0-9_.-]{1,80}$/;
 const SIDE = /^[A-Za-z0-9]{1,20}(\+[A-Za-z0-9_]{1,30})?$/;
@@ -39,7 +41,7 @@ const ROUND_COMMANDS = ['now', 'cancel', 'unlock', 'preview'];
 // The permission each request needs. Bans and Smart Shuffle depend on what exactly is asked.
 const NEEDS = {
   warn: () => 'warn', messagePlayer: () => 'message.group', messageGroup: () => 'message.group', broadcast: () => 'broadcast', kick: () => 'kick',
-  ban: ({ length }) => (length === '0' ? 'ban.perm' : length === '7d' || length === '30d' ? 'ban.long' : 'ban.short'),
+  ban: ({ length }) => banNeed(length),
   moveTeam: () => 'team.move', removeFromSquad: () => 'squad.remove', note: () => 'notes.add',
   nextLayer: () => 'map.next', changeLayer: () => 'map.now', endMatch: () => 'match.control',
   restartMatch: () => 'match.control',

@@ -29,6 +29,11 @@ for (const kind of ['maps', 'screens', 'factions']) {
 const server = fakeServer({ perTeam: 43 });
 server.on('error', () => {});
 
+// like the real game, a player who is not on the server cannot be banned
+const gameBan = server.rcon.ban;
+server.rcon.ban = (id, length, text) => (server.players.some((p) => p.eosID === id || p.steamID === id)
+  ? gameBan(id, length, text) : Promise.resolve(`ERROR: Unable to find player with name or id (${id})`));
+
 // make the sample look like a real match
 const animals = ['Falcon', 'Badger', 'Viper', 'Raven', 'Wolf', 'Lynx', 'Otter', 'Bison', 'Cobra', 'Heron', 'Moose', 'Shark', 'Hawk', 'Panther', 'Fox', 'Bear', 'Crow', 'Mantis', 'Boar', 'Puma', 'Eagle', 'Marten'];
 const endings = ['', ' TR', '_07', ' Actual'];

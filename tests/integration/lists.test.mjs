@@ -197,3 +197,30 @@ test('!note: only when switched on, only server admins in admin chat, one clear 
   assert.equal(note.by, `${admin.name} (in game)`);
   assert.equal(server.sent.at(-1), `AdminWarn "${admin.eosID}" Note saved for Zebra.`);
 });
+
+test('a ban the game refuses can be written into Bans.cfg, by those who may ban that long', async () => {
+  const { plugin, server, session, file } = await panel();
+  const [ada, sam, jim] = [await session('ada'), await session('sam'), await session('jim')];
+  const id = '76561198000000999';
+  const add = (who, more) => who.post('/api/serverbans', { op: 'add', id, length: '1d', reason: 'Ban evasion', confirmPassword: PW, ...more });
+  assert.equal((await add(jim, { length: '0' })).status, 403);
+  assert.equal((await add(sam, { length: '0' })).status, 403);
+  assert.equal((await add(ada, { confirmPassword: 'wrong-password-1' })).status, 403);
+  assert.equal((await add(ada, { reason: ' ' })).status, 400);
+  assert.equal((await add(ada, { id: '76561198000000999:0\n76561198000000998' })).status, 400);
+  assert.equal((await add(ada, { id: server.players[0].eosID })).status, 409);
+  assert.equal(file('Bans.cfg'), BANS);
+  const before = Math.floor(Date.now() / 1000);
+  assert.equal((await add(ada, { reason: 'Ban evasion\n76561198000000998:0' })).status, 200);
+  const added = file('Bans.cfg').slice(BANS.length);
+  const [, until] = /^76561198000000999:(\d+) \/\/Ban evasion 76561198000000998:0\r\n$/.exec(added);
+  assert.ok(Number(until) >= before + 86400 && Number(until) <= before + 86460);
+  // the text of the reason never becomes a second ban
+  assert.equal(parseBans(file('Bans.cfg')).bans.length, parseBans(BANS).bans.length + 1);
+  assert.equal((await add(ada)).status, 409);
+  assert.equal((await add(ada, { id: eos(900), length: '0' })).status, 403, 'permanent is not an admin default');
+  assert.equal((await add(await session('root'), { id: eos(900), length: '0' })).status, 200);
+  assert.ok(file('Bans.cfg').endsWith(`${eos(900)}:0 //Ban evasion\r\n`));
+  assert.equal(plugin.store.player(id).bans, 1);
+  assert.ok(plugin.store.logs.admin.some((e) => e.action === 'Ban 1d, written into Bans.cfg'));
+});

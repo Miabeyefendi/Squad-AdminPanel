@@ -4,7 +4,7 @@ import http from 'node:http';
 import https from 'node:https';
 import path from 'node:path';
 
-import { cleanText } from './actions.js';
+import { BAN_LENGTHS, BAN_SECONDS, banNeed, cleanText } from './actions.js';
 import { PanelError, fail, has } from './errors.js';
 import { RateWindow } from './limiter.js';
 import { PERMISSIONS, RANKS } from './permissions.js';
@@ -367,6 +367,21 @@ export function createPanelServer(deps) {
     const { bans, other } = lists.bans();
     return { status: 'ready', other, bans: bans.map((b) => ({ ...b, name: names.get(b.id) || store.player(b.id).name || null })) };
   }
+  // the way round for a player the game does not know: the same ban, written into Bans.cfg
+  async function banToFile(user, body, ip) {
+    const reason = cleanText(body.reason) || fail('The reason is empty.');
+    const note = cleanText(body.note);
+    const id = String(body.id ?? '');
+    if (tracker.server.players.some((p) => p.eosID === id || p.steamID === id)) fail('That player is on the server. Use the normal ban.', 409);
+    await auth.confirm(user, body.confirmPassword, ip);
+    lists.add({ id, seconds: BAN_SECONDS[body.length], reason });
+    const name = store.player(id).name || id;
+    const length = body.length === '0' ? 'permanent' : body.length;
+    store.record(id, 'ban', { by: user.name, reason, detail: `${length} · Bans.cfg${note ? ` · ${note}` : ''}`, name });
+    audit(user.name, `Ban ${length}, written into Bans.cfg`, name, reason);
+    tracker.changed();
+  }
+
   const listsPage = () => ({ status: lists.status(), paths: lists.paths(),
     subscriptions: lists.status() === 'ready' ? lists.subscriptions() : [] });
 
@@ -572,6 +587,11 @@ export function createPanelServer(deps) {
     }
     if (where === '/api/server') return send(res, 200, await serverChange(user, body, ip));
     if (where === '/api/serverbans') {
+      if (body.op === 'add') {
+        if (!BAN_LENGTHS.includes(body.length) || !may(user, banNeed(body.length))) return denied();
+        await banToFile(user, body, ip);
+        return send(res, 200, { done: 1 });
+      }
       if (!may(user, 'bans.lift') || !may(user, 'notes.view')) return denied();
       if (body.op !== 'lift') fail('Unknown change.');
       await auth.confirm(user, body.confirmPassword, ip);

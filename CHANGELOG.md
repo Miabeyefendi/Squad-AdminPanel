@@ -8,6 +8,24 @@ All notable changes to **Squad-AdminPanel** are recorded here. The format follow
 
 ---
 
+## [1.5.1] - 2026-12-03
+
+Tried on an empty Squad v10.6.3 server, without players.
+
+### Fixed
+
+- Ban by ID: the game does not ban a player it cannot find. The panel now says so and offers to write the ban into `Bans.cfg` (password asked, a copy of the file is kept). Whether such a line keeps the player out has not been tried with a real player.
+- The "Done" message no longer shows after the first step of Ban by ID.
+
+### Changed
+
+- Shared lists and Whitelist say when the game reads a list (at start and at every map load) and that a list whose address cannot be reached counts as empty.
+
+### Found on a real server
+
+- The game reads the published ban list and whitelist from `http://127.0.0.1`.
+- `AdminDemoRec` writes `SquadGame/Saved/Demos/<name>.replay`; the recording stops by itself at a map change.
+
 ## [1.5.0] - 2026-12-03
 
 Checked with automated tests and real SquadJS against an emulated game and made up server files, not on a live server.
@@ -106,6 +124,7 @@ First release. Not yet tested on a live match with players.
 
 - Salted scrypt password hashes, brute force protection, AES-256-GCM encrypted data, strict Content-Security-Policy, cross-site and host name checks, no-index headers.
 
+[1.5.1]: https://github.com/Miabeyefendi/Squad-AdminPanel/releases/tag/v1.5.1
 [1.5.0]: https://github.com/Miabeyefendi/Squad-AdminPanel/releases/tag/v1.5.0
 [1.4.0]: https://github.com/Miabeyefendi/Squad-AdminPanel/releases/tag/v1.4.0
 [1.3.0]: https://github.com/Miabeyefendi/Squad-AdminPanel/releases/tag/v1.3.0

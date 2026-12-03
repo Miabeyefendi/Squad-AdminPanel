@@ -20,7 +20,7 @@ Sözdizimi ve yetkiler Squad Wiki'nin [Server Administration](https://squad.fand
 |---|---|---|---|
 | `AdminKick <NameOrSteamId> <Sebep>` | Oyuncuyu atar | `kick` | Oyuncu kartı, **Kick** |
 | `AdminKickById <Id> <Sebep>` | Numarayla atar | `kick` | aynı |
-| `AdminBan <NameOrSteamId> <Süre> <Sebep>` | Banlar. Süre: `0` kalıcı, `1d` 1 gün, `1M` 1 ay | `ban` | Oyuncu kartı, **Ban** (1 saat, 1 gün, 7 gün, 30 gün, kalıcı) |
+| `AdminBan <NameOrSteamId> <Süre> <Sebep>` | Banlar. Süre: `0` kalıcı, `1d` 1 gün, `1M` 1 ay | `ban` | Oyuncu kartı, **Ban** (1 saat, 1 gün, 7 gün, 30 gün, kalıcı). Oyun bulamadığı oyuncuyu reddeder; panel o zaman `Bans.cfg` dosyasına yazmayı önerir |
 | `AdminBanById <Id> <Süre> <Sebep>` | Numarayla banlar | `ban` | aynı |
 | `AdminWarn <NameOrSteamId> <Sebep>` | Oyuncunun ekranına uyarı | `kick` | **Warn** ya da **Message** |
 | `AdminWarnById <Id> <Sebep>` | Numarayla uyarır | `kick` | aynı |
@@ -52,8 +52,8 @@ Sözdizimi ve yetkiler Squad Wiki'nin [Server Administration](https://squad.fand
 | `AdminSetNextLayer <Layer>` | Sıradaki haritayı ayarlar | `changemap` | **Map**, Set as next |
 | `AdminEndMatch` | Maçı bitirir | `pause` | **End match** |
 | `AdminRestartMatch` | Maçı yeniden başlatır | `pause` | **Restart match** |
-| `AdminDemoRec <İsim>` | Oyun sunucusunda demo kaydı başlatır (Squad 10.6 ve sonrası) | kontrol edilmedi | **Record this match** (gerçek sunucuda denenmedi) |
-| `AdminDemoStop` | Demo kaydını durdurur | kontrol edilmedi | **Stop recording** (gerçek sunucuda denenmedi) |
+| `AdminDemoRec <İsim>` | Oyun sunucusunda demo kaydı başlatır (Squad 10.6 ve sonrası) | kontrol edilmedi | **Record this match** (komut boş bir v10.6.3 sunucusunda denendi) |
+| `AdminDemoStop` | Demo kaydını durdurur | kontrol edilmedi | **Stop recording** (komut boş bir v10.6.3 sunucusunda denendi) |
 | `AdminPauseMatch` / `AdminUnpauseMatch` | Duraklatır, devam ettirir | `pause` | panelde yok |
 
 Layer adı harita, mod ve versiyonun birlikte yazılışıdır: `Narva_RAAS_v1`. Güncel sürümlerde arkasına faction yazılabilir; panelin harita ekranı bu satırı senin yerine kurar.

@@ -2,7 +2,7 @@
 
 # 📖 Squad Admin Panel Setup Guide
 
-**v1.5.0 · Last updated 2026-11-28**
+**v1.5.1 · Last updated 2026-12-03**
 
 **English** · [Türkçe](./KURULUM_TR.md)
 
@@ -377,7 +377,7 @@ Only if SquadJS runs somewhere else. For 24/7, run SquadJS on a server as a serv
 - **Menu:** the pages are grouped as Live, Match, Moderation, History, Server, Needs API and Access. Each thing has one place.
 - **Bans & flags** shows where each player stands now: a ban that still runs or has ended, the watchlist with its reason, warning, kick and ban counts and the last three reasons. Put a player on the watchlist from their card (**Add to watchlist**). Watched players carry an eye mark everywhere and show up under **Needs attention** when they are on the server. The player is not told. Right: **Add and remove players on the watchlist**; reading it needs the right to read player notes.
 - **Records** is the history: **What happened** day by day, **Player stats** over the stored matches, and **By match** with every finished match. Press a match to see both teams and its teamkills. A match is saved when the round ends, or without a winner when the map is changed before the end; a match shorter than 2 minutes is not saved. Up to 1000 matches are kept. Right: **Read match history and player stats**.
-- **Match recording:** **Record this match** in the quick actions on the overview starts a demo recording on the game server (`AdminDemoRec`, Squad 10.6 or later) and a REC mark shows at the top. The file is written by the game, in its own folder, not by the panel. Right: **Start and stop a recording of the match**. Not yet tried on a real server.
+- **Match recording:** **Record this match** in the quick actions on the overview starts a demo recording on the game server (`AdminDemoRec`, Squad 10.6 or later) and a REC mark shows at the top. The file is written by the game, not by the panel: `SquadGame/Saved/Demos/<name>.replay`. It stops by itself when the map changes. Right: **Start and stop a recording of the match**. The commands were tried on an empty server.
 - **Integrations** (under Needs API) holds the outside services. **Discord notices** moved here from the Server page; the saved address stays. **Community Ban List** is off by default; when on, the Steam ID (the Epic ID for players without one) of each player who joins is sent to communitybanlist.com and the answer is kept in memory only. Players at or above the warning level get a CBL mark. Both need the server owner's right **Integrations**.
 - **Updating from 1.3.0:** if you changed the rank defaults before, the new rights are not added to them by themselves. Tick them on the **Ranks** page.
 
@@ -386,14 +386,15 @@ Only if SquadJS runs somewhere else. For 24/7, run SquadJS on a server as a serv
 ## Server bans, shared lists, whitelist, admin camera and Steam (1.5.0)
 
 - **Folder:** server bans and lists need the game server's `SquadGame/ServerConfig`. It is found by itself when SquadJS runs on the game server machine with `logReaderMode: "tail"`; otherwise set `serverConfigDir` on the AdminPanel line.
-- **Server bans** (Bans & flags): the lines of `Bans.cfg` with their end time. **Remove ban** takes that one line out after a copy is saved in `<dataDir>/server-backup/`. The game may need a restart to notice. **Ban by ID** sends a ban for a player who is not on the server. Right: **Remove a ban from Bans.cfg**.
+- **Server bans** (Bans & flags): the lines of `Bans.cfg` with their end time. **Remove ban** takes that one line out after a copy is saved in `<dataDir>/server-backup/`. The game may need a restart to notice. **Ban by ID** sends a ban for a player who is not on the server. The game does not ban a player it cannot find; the panel then offers to write the ban into `Bans.cfg` (needs the right for that ban length and your password). Right: **Remove a ban from Bans.cfg**.
 - **Shared lists** (server owner): add or remove `https` addresses in `RemoteBanListHosts.cfg`. **Offer the bans of this server** makes a secret address (`/list/bans/<secret>.cfg`) that gives only player IDs and unban times. Put it in `RemoteBanListHosts.cfg` of the server that should read it. Anyone who has the address can read the list; **New address** stops the old one.
 - **Reaching the address:** the panel listens on `127.0.0.1`. A game server on the same machine can use `http://127.0.0.1:8170/list/...`; another machine needs your HTTPS proxy and its host name in `allowedHosts`.
 - **Whitelist** (Server page): players here get a reserved slot and nothing else. Switch its address on under Shared lists and put it in `RemoteAdminListHosts.cfg`. Right: **Whitelist and reserved slots**.
 - **Admin camera:** entering and leaving is written to the admin log with the time spent.
 - **In-game notes:** switch on **Player notes from admin chat** under Rules. A server admin writes `!note name text` in admin chat; only they see the answer.
 - **Steam** (Integrations): get a key at https://steamcommunity.com/dev/apikey, paste it, tick the check and save. The key is stored encrypted. Players with a VAC or game ban get a VAC mark.
-- **Not yet tried on a real server:** whether Squad accepts these addresses, how often it reads them again, what happens when one cannot be reached, and whether a removed ban applies without a restart.
+- **When the game reads a list:** when it starts and at every map load. If the address cannot be reached at that moment, the list counts as empty until a later map: keep SquadJS running, and do not rely on a shared list for a ban that must never lapse.
+- **Not yet tried with players:** whether a listed player is really kept out, and whether a line removed from or written into `Bans.cfg` applies without a restart.
 - **Updating from 1.4.0:** if you changed the rank defaults before, tick the new rights on the **Ranks** page.
 
 ---

@@ -92,7 +92,7 @@
 
 ### Kur
 
-1. [Sürüm sayfasından](https://github.com/Miabeyefendi/Squad-AdminPanel/releases/latest) `Squad-AdminPanel-v1.5.0.zip` dosyasını indir.
+1. [Sürüm sayfasından](https://github.com/Miabeyefendi/Squad-AdminPanel/releases/latest) `Squad-AdminPanel-v1.5.1.zip` dosyasını indir.
 2. İçindeki `admin-panel.js` ve `admin-panel` klasörünü SquadJS'in `squad-server/plugins/` klasörüne çıkar.
 3. `config.json` içindeki `plugins` listesine ekle:
 
@@ -105,12 +105,12 @@
 <details>
 <summary><b>Sürüm dosyası hakkında</b></summary>
 
-Zip, bu depodaki `src/squadjs/` (tag `v1.5.0`) klasörünün düz kopyasıdır, `admin-panel/` içine `LICENSE` ve `NOTICE` eklenmiştir. Derleme, küçültme ya da paketleme yoktur.
+Zip, bu depodaki `src/squadjs/` (tag `v1.5.1`) klasörünün düz kopyasıdır, `admin-panel/` içine `LICENSE` ve `NOTICE` eklenmiştir. Derleme, küçültme ya da paketleme yoktur.
 
-`Squad-AdminPanel-v1.5.0.zip` SHA-256:
+`Squad-AdminPanel-v1.5.1.zip` SHA-256:
 
 ```
-532f4c004b0446cf7d143c728d2075e34c791dff70f7aa543696d70bd5b56df0
+81546913c4e4f9975ece2b4229cc2c097a723952e16ed43de92c31a48c6e7aa6
 ```
 
 </details>
@@ -305,7 +305,7 @@ Evet. **Smart Map Pool** sayfasında haftalık bir pool seç: **Change the week 
 <details>
 <summary><b>Neler henüz denenmedi?</b></summary>
 
-Uyarı, kick, ban, takım değiştirme ve squad'dan çıkarma gerçek oyuncuya karşı denenmedi. Squad dağıtma gerçek sunucuda çalıştırılmadı. Hasar sayısı gerçek maç loguyla karşılaştırılmadı. 1.1.0 ile gelen ve gerçek oyun sunucusunda henüz denenmeyenler: commander düşürme, butonla squad dağıtma, çıkmış oyuncuyu banlama, oyuncu ve sıra sınırı, sunucu parolası. Gerçek bir Discord kanalına henüz mesaj gönderilmedi. 1.2.0 ile gelenler: Kill Feed yalnızca emüle edilmiş oyun logu gördü; silah adları ve sayıları gerçek bir maçla henüz karşılaştırılmadı. İki hatırlatma butonu gerçek oyunculara henüz ulaşmadı. 1.3.0 ile gelen: Smart Map Pool yalnızca uydurma bir `ServerConfig` klasörüne yazdı. Squad'ın yeni dosyaları sunucu açıkken mi, yeniden başlatınca mı okuduğu denenmedi. 1.4.0 ile gelen: maç kaydı butonları gerçek sunucuda çalıştırılmadı (komut, oyunun dosyayı nereye yazdığı ve maç bitince durup durmadığı), maç geçmişi gerçek bir round sonu görmedi, Community Ban List kontrolü yalnızca uydurma sorulara cevap verdi. 1.5.0 ile gelen: `Bans.cfg`’den satır silme, yayınlanan ban listesi ve whitelist, `RemoteBanListHosts.cfg`’ye eklenen listeler yalnızca uydurma dosyalarla çalıştı: Squad’ın bunları çalışırken uygulayıp uygulamadığı ve ne sıklıkla yeniden okuduğu bilinmiyor. Steam kontrolü gerçek anahtarla çalıştırılmadı.
+Uyarı, kick, ban, takım değiştirme ve squad'dan çıkarma gerçek oyuncuya karşı denenmedi. Squad dağıtma gerçek sunucuda çalıştırılmadı. Hasar sayısı gerçek maç loguyla karşılaştırılmadı. 1.1.0 ile gelen ve gerçek oyun sunucusunda henüz denenmeyenler: commander düşürme, butonla squad dağıtma, çıkmış oyuncuyu banlama, oyuncu ve sıra sınırı, sunucu parolası. Gerçek bir Discord kanalına henüz mesaj gönderilmedi. 1.2.0 ile gelenler: Kill Feed yalnızca emüle edilmiş oyun logu gördü; silah adları ve sayıları gerçek bir maçla henüz karşılaştırılmadı. İki hatırlatma butonu gerçek oyunculara henüz ulaşmadı. 1.3.0 ile gelen: Smart Map Pool yalnızca uydurma bir `ServerConfig` klasörüne yazdı. Squad'ın yeni dosyaları sunucu açıkken mi, yeniden başlatınca mı okuduğu denenmedi. 1.4.0 ile gelen: maç geçmişi gerçek bir round sonu görmedi, Community Ban List kontrolü yalnızca uydurma sorulara cevap verdi. 1.5.0 ile gelen: boş bir v10.6.3 sunucusunda oyun, yayınlanan ban listesini ve whitelist’i okudu (açılışta ve her harita yüklenirken; adresine ulaşılamayan liste boş sayılır), kayıt komutları çalıştı. Oyuncuyla denenmeyenler: listedeki oyuncunun gerçekten engellenmesi, `Bans.cfg`’den silinen ya da yazılan satırın yeniden başlatmadan işlemesi, oyun içi not ve admin kamerası logu. Steam kontrolü gerçek anahtarla çalıştırılmadı.
 
 </details>
 

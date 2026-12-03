@@ -75,7 +75,7 @@ function sharedView() {
       <ul class="plainlist">${shared.subscriptions.length ? shared.subscriptions.map((u) => html`<li class="line"><span class="grow wrapany mono">${u}</span><button class="btn small" data-unsub="${u}">${t('Remove')}</button></li>`) : html`<li class="empty">${t('No list yet.')}</li>`}</ul>
       <form class="noteform" data-sub><label class="sr" for="sub-url">${t('Address of a ban list')}</label><input id="sub-url" class="field grow" maxlength="600" placeholder="https://" autocomplete="off"><button class="btn">${t('Add')}</button></form></div>`;
   return html`${reads}${publishCard('bans', t('Offer the bans of this server'), t('Other game servers can read the running bans of Bans.cfg. Only the player ID and the time of unban are given: no names, no reasons.'), 'RemoteBanListHosts.cfg')}
-    <span class="sub xs">${t('Not yet tried on a real game server: how often Squad reads a list again, and what happens when the address cannot be reached. The panel has to be reachable from the game server.')}</span>`;
+    <span class="sub xs">${t('The game reads a list when it starts and at every map load. If the address cannot be reached at that moment, the list counts as empty until a later map: keep the panel running and reachable from the game server.')}</span>`;
 }
 const TABS = [['status', t('Status'), () => true], ['server', t('Server bans'), () => may('notes.view')], ['shared', t('Shared lists'), () => may('lists.manage')]];
 const NOTE = {
@@ -131,8 +131,8 @@ export default {
         return;
       }
       if (e.target.closest('[data-banid]')) {
-        ask({ title: t('Ban by ID'), text: t('For a player who is not on the server. The ban is sent to the game, which may refuse it.'), ok: t('Next'), fields: textField('id', t('Steam ID or EOS ID')),
-          run: async (v) => { const id = v.id.trim(); if (!/^([0-9a-f]{32}|\d{17})$/i.test(id)) throw new Error(t('Invalid player ID.')); setTimeout(() => playerAction('ban', [id], id), 0); } });
+        ask({ title: t('Ban by ID'), text: t('For a player who is not on the server. The ban goes to the game first; if the game does not find the player, the panel offers to write it into Bans.cfg.'), ok: t('Next'), fields: textField('id', t('Steam ID or EOS ID')),
+          run: async (v) => { const id = v.id.trim(); if (!/^([0-9a-f]{32}|\d{17})$/i.test(id)) throw new Error(t('Invalid player ID.')); return { next: () => playerAction('ban', [id], id) }; } });
         return;
       }
       const copy = e.target.closest('[data-copyurl]');

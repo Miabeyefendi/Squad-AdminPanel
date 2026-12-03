@@ -58,7 +58,7 @@ export const S = {
   assets: { maps: [], screens: [], factions: [] }
 };
 // app.js fills these in; pages call them without importing it
-export const app = { show: () => {}, signedOut: () => {}, mustChange: () => {}, afterAction: () => {}, render: () => {} };
+export const app = { show: () => {}, signedOut: () => {}, mustChange: () => {}, afterAction: () => {}, render: () => {}, reload: () => {} };
 
 // "ban" means any kind of ban, "staff" any right to look after accounts
 const ANY = { mappool: ['mappool.manage', 'map.next'], ban: ['ban.short', 'ban.long', 'ban.perm'], staff: ['staff.admins', 'staff.manage', 'perm.grant'],
@@ -201,7 +201,9 @@ export function wireDialog() {
     try {
       const result = await dialog.run(Object.fromEntries(new FormData(form)));
       $('#dlg-act').close();
-      if (result?.failed?.length) toast(`${t('{done} done, {failed} failed.', { done: result.done, failed: result.failed.length })} ${result.failed[0]}`, true);
+      // a second step takes the place of the dialog that just closed
+      if (result?.next) result.next();
+      else if (result?.failed?.length) toast(`${t('{done} done, {failed} failed.', { done: result.done, failed: result.failed.length })} ${result.failed[0]}`, true);
       else toast(t('Done.'));
     } catch (err) {
       $('#act-err').textContent = err.message;
@@ -249,6 +251,12 @@ export const BAN_CHOICES = [['1h', t('1 hour')], ['1d', t('1 day')], ['7d', t('7
 const BAN_NEEDS = { '1h': 'ban.short', '1d': 'ban.short', '7d': 'ban.long', '30d': 'ban.long', 0: 'ban.perm' };
 const banWords = (value, label) => (value === '0' ? t('Ban permanently') : t('Ban for {length}', { length: label }));
 
+function banInFile(id, who, v) {
+  ask({ title: t('The game did not ban {who}', { who }), ok: t('Write into Bans.cfg'), danger: true, fields: confirmField(),
+    text: t('The game did not find this player, so it did not ban them. The panel can write the ban into Bans.cfg instead, after keeping a copy. Whether a line written this way keeps the player out has not been tried with a real player.'),
+    run: async (c) => { await api('/api/serverbans', { op: 'add', id, length: v.length, reason: v.reason, note: v.note, confirmPassword: c.confirmPassword }); app.afterAction(); app.reload(); } });
+}
+
 // ID: Mia  ID2: beyefendi
 export function playerAction(action, ids, knownName) {
   if (!ids.length) return;
@@ -264,7 +272,11 @@ export function playerAction(action, ids, knownName) {
     const [first, firstName] = choices.find(([v]) => v === '1d') || choices[0];
     ask({ title: t('Ban {who}', { who }), text: names, ok: banWords(first, firstName), onChoose: (_, value, label) => ({ ok: banWords(value, label) }),
       fields: html`${choiceField('length', t('Length'), choices, first)}${textField('reason', t('Reason (shown to the player)'), PRESETS.ban)}${textField('note', t('Evidence or note (admins only)'), null, false)}`,
-      run: (v) => after(post('ban', { ids, length: v.length, reason: v.reason, note: v.note })) });
+      run: (v) => after(post('ban', { ids, length: v.length, reason: v.reason, note: v.note })).catch((err) => {
+        // the game only bans players it knows: offer to write the ban into Bans.cfg instead
+        if (ids.length !== 1 || byId(ids[0]) || !/Unable to find player/i.test(err.message)) throw err;
+        return { next: () => banInFile(ids[0], who, v) };
+      }) });
   } else if (action === 'moveTeam') ask({ title: t('Move {who} to the other team?', { who }), text: names || t('This runs on the live server right away.'), ok: t('Move'), run: () => after(post('moveTeam', { ids })) });
   else if (action === 'removeFromSquad') ask({ title: t('Remove {who} from the squad?', { who }), text: names || t('This runs on the live server right away.'), ok: t('Remove'), run: () => after(post('removeFromSquad', { ids })) });
   else if (action === 'demoteCommander') ask({ title: t('Demote commander {who}?', { who }), text: t('This runs on the live server right away.'), ok: t('Demote'), danger: true, run: () => after(post('demoteCommander', { id: ids[0] })) });

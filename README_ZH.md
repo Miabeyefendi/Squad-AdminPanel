@@ -90,7 +90,7 @@
 
 ### 安装步骤
 
-1. 从[发布页面](https://github.com/Miabeyefendi/Squad-AdminPanel/releases/latest)下载 `Squad-AdminPanel-v1.5.0.zip`。
+1. 从[发布页面](https://github.com/Miabeyefendi/Squad-AdminPanel/releases/latest)下载 `Squad-AdminPanel-v1.5.1.zip`。
 2. 将 `admin-panel.js` 和 `admin-panel` 文件夹解压到 SquadJS 的 `squad-server/plugins/`。
 3. 在 `config.json` 的 `plugins` 列表中添加:
 
@@ -103,12 +103,12 @@
 <details>
 <summary><b>关于发布文件</b></summary>
 
-压缩包是本仓库 `src/squadjs/` (tag `v1.5.0`) 的原样副本,并在 `admin-panel/` 中加入了 `LICENSE` 和 `NOTICE`。没有编译、压缩或打包。
+压缩包是本仓库 `src/squadjs/` (tag `v1.5.1`) 的原样副本,并在 `admin-panel/` 中加入了 `LICENSE` 和 `NOTICE`。没有编译、压缩或打包。
 
-`Squad-AdminPanel-v1.5.0.zip` 的 SHA-256:
+`Squad-AdminPanel-v1.5.1.zip` 的 SHA-256:
 
 ```
-532f4c004b0446cf7d143c728d2075e34c791dff70f7aa543696d70bd5b56df0
+81546913c4e4f9975ece2b4229cc2c097a723952e16ed43de92c31a48c6e7aa6
 ```
 
 </details>
@@ -303,7 +303,7 @@ Squad 既不通过 RCON 发送,也不写入服务器日志。
 <details>
 <summary><b>哪些内容尚未测试?</b></summary>
 
-针对真实玩家的操作、解散小队,以及实际对局中的伤害数值。 1.1.0 新增且尚未在真实游戏服务器上测试:撤销指挥官、按钮解散小队、封禁已离开的玩家、人数与排队上限、服务器密码。也尚未向真实的 Discord 频道发送过消息。1.2.0 新增:Kill Feed 只读取过模拟的游戏日志,武器名称和统计数字尚未与真实对局对照;两个提醒按钮尚未发给过真实玩家。1.3.0 新增:Smart Map Pool 只写入过模拟的 `ServerConfig` 文件夹。尚未确认 Squad 是在运行中读取新文件,还是重启后才读取。1.4.0 新增:录制按钮尚未在真实服务器上使用(指令、游戏把文件写在哪里、对局结束时是否自动停止),对局历史尚未经历真实的回合结束,Community Ban List 检查只回答过模拟请求。1.5.0 新增:从 `Bans.cfg` 删除行、发布的封禁名单和白名单、添加到 `RemoteBanListHosts.cfg` 的名单只在模拟文件上运行过:Squad 是否在运行中生效、多久重新读取一次尚不清楚。Steam 检查尚未用真实密钥运行。
+针对真实玩家的操作、解散小队,以及实际对局中的伤害数值。 1.1.0 新增且尚未在真实游戏服务器上测试:撤销指挥官、按钮解散小队、封禁已离开的玩家、人数与排队上限、服务器密码。也尚未向真实的 Discord 频道发送过消息。1.2.0 新增:Kill Feed 只读取过模拟的游戏日志,武器名称和统计数字尚未与真实对局对照;两个提醒按钮尚未发给过真实玩家。1.3.0 新增:Smart Map Pool 只写入过模拟的 `ServerConfig` 文件夹。尚未确认 Squad 是在运行中读取新文件,还是重启后才读取。1.4.0 新增:对局历史尚未经历真实的回合结束,Community Ban List 检查只回答过模拟请求。1.5.0 新增:在无玩家的 v10.6.3 服务器上,游戏读取了发布的封禁名单和白名单(启动时和每次加载地图时;地址无法访问的名单视为空),录制指令可用。尚未用玩家测试:名单中的玩家是否真的被拒之门外,从 `Bans.cfg` 删除或写入的行是否无需重启就生效,游戏内备注和管理员视角日志。Steam 检查尚未用真实密钥运行。
 
 </details>
 

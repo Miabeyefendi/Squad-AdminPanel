@@ -90,7 +90,7 @@
 
 ### Instalar
 
-1. Descarga `Squad-AdminPanel-v1.5.0.zip` de la [página de versiones](https://github.com/Miabeyefendi/Squad-AdminPanel/releases/latest).
+1. Descarga `Squad-AdminPanel-v1.5.1.zip` de la [página de versiones](https://github.com/Miabeyefendi/Squad-AdminPanel/releases/latest).
 2. Extrae `admin-panel.js` y la carpeta `admin-panel` en `squad-server/plugins/` de SquadJS.
 3. Añade a la lista `plugins` de `config.json`:
 
@@ -103,12 +103,12 @@
 <details>
 <summary><b>Sobre el archivo de la versión</b></summary>
 
-El zip es una copia de `src/squadjs/` (tag `v1.5.0`) con `LICENSE` y `NOTICE` dentro de `admin-panel/`. No hay compilación ni código minificado.
+El zip es una copia de `src/squadjs/` (tag `v1.5.1`) con `LICENSE` y `NOTICE` dentro de `admin-panel/`. No hay compilación ni código minificado.
 
-SHA-256 de `Squad-AdminPanel-v1.5.0.zip`:
+SHA-256 de `Squad-AdminPanel-v1.5.1.zip`:
 
 ```
-532f4c004b0446cf7d143c728d2075e34c791dff70f7aa543696d70bd5b56df0
+81546913c4e4f9975ece2b4229cc2c097a723952e16ed43de92c31a48c6e7aa6
 ```
 
 </details>
@@ -303,7 +303,7 @@ Sí. Elige un pool semanal en **Smart Map Pool**: **Change the week by itself, e
 <details>
 <summary><b>¿Qué no está probado?</b></summary>
 
-Las acciones sobre jugadores reales, disolver escuadras y las cifras de daño en una partida real. Novedades de 1.1.0 aún sin probar en un servidor real: destituir al comandante, disolver una escuadra con el botón, banear a un jugador que ya salió, los límites de jugadores y de cola y la contraseña del servidor. Todavía no se ha enviado ningún mensaje a un canal real de Discord. Novedades de 1.2.0: el Kill Feed solo ha leído un registro emulado, así que los nombres de armas y sus cifras aún no se han comparado con una partida real; los dos botones de recordatorio no han llegado a jugadores reales. Novedad de 1.3.0: Smart Map Pool solo ha escrito en una carpeta `ServerConfig` de prueba. No se ha comprobado si Squad lee los archivos nuevos con el servidor en marcha o solo tras reiniciar. Novedades de 1.4.0: los botones de grabación no se han usado en un servidor real (el comando, dónde escribe el juego el archivo y si se detiene al final de la partida), el historial no ha visto el final de una ronda real y la comprobación de la Community Ban List solo ha respondido a preguntas de prueba. Novedades de 1.5.0: quitar líneas de `Bans.cfg`, la lista publicada, la whitelist y las listas añadidas a `RemoteBanListHosts.cfg` solo se han probado con archivos inventados: no se sabe si Squad los aplica en marcha ni cada cuánto los relee. La comprobación de Steam no se ha usado con una clave real.
+Las acciones sobre jugadores reales, disolver escuadras y las cifras de daño en una partida real. Novedades de 1.1.0 aún sin probar en un servidor real: destituir al comandante, disolver una escuadra con el botón, banear a un jugador que ya salió, los límites de jugadores y de cola y la contraseña del servidor. Todavía no se ha enviado ningún mensaje a un canal real de Discord. Novedades de 1.2.0: el Kill Feed solo ha leído un registro emulado, así que los nombres de armas y sus cifras aún no se han comparado con una partida real; los dos botones de recordatorio no han llegado a jugadores reales. Novedad de 1.3.0: Smart Map Pool solo ha escrito en una carpeta `ServerConfig` de prueba. No se ha comprobado si Squad lee los archivos nuevos con el servidor en marcha o solo tras reiniciar. Novedades de 1.4.0: el historial no ha visto el final de una ronda real y la comprobación de la Community Ban List solo ha respondido a preguntas de prueba. Novedades de 1.5.0: en un servidor v10.6.3 vacío el juego leyó la lista de baneos publicada y la whitelist (al arrancar y en cada carga de mapa; una lista cuya dirección no responde cuenta como vacía) y los comandos de grabación funcionaron. Sin probar con jugadores: si un jugador de la lista queda fuera, si una línea quitada o escrita en `Bans.cfg` se aplica sin reiniciar, las notas desde el juego y el registro de la cámara de admin. La comprobación de Steam no se ha usado con una clave real.
 
 </details>
 

@@ -273,7 +273,9 @@ Object.assign(app, {
   render,
   signedOut,
   mustChange: showSetup,
-  afterAction: () => { selected.clear(); render(); }
+  afterAction: () => { selected.clear(); render(); },
+  // the open page asks the server again, after a change the live feed does not carry
+  reload: () => page().reload()
 });
 wireTheme();
 wireDialog();

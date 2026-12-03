@@ -90,7 +90,7 @@
 
 ### Install
 
-1. Download `Squad-AdminPanel-v1.5.0.zip` from the [releases page](https://github.com/Miabeyefendi/Squad-AdminPanel/releases/latest).
+1. Download `Squad-AdminPanel-v1.5.1.zip` from the [releases page](https://github.com/Miabeyefendi/Squad-AdminPanel/releases/latest).
 2. Extract `admin-panel.js` and the `admin-panel` folder into `squad-server/plugins/` of SquadJS.
 3. Add this line to the `plugins` list in `config.json`:
 
@@ -105,12 +105,12 @@ First time with SquadJS? The [tutorial](./docs/SETUP.md#-installation) starts fr
 <details>
 <summary><b>About the release file</b></summary>
 
-The zip is a plain copy of `src/squadjs/` (tag `v1.5.0`) from this repository with `LICENSE` and `NOTICE` added inside `admin-panel/`. Nothing is compiled, minified or bundled.
+The zip is a plain copy of `src/squadjs/` (tag `v1.5.1`) from this repository with `LICENSE` and `NOTICE` added inside `admin-panel/`. Nothing is compiled, minified or bundled.
 
-`Squad-AdminPanel-v1.5.0.zip` SHA-256:
+`Squad-AdminPanel-v1.5.1.zip` SHA-256:
 
 ```
-532f4c004b0446cf7d143c728d2075e34c791dff70f7aa543696d70bd5b56df0
+81546913c4e4f9975ece2b4229cc2c097a723952e16ed43de92c31a48c6e7aa6
 ```
 
 </details>
@@ -309,7 +309,7 @@ Yes. Pick a weekly pool in **Smart Map Pool**: **Change the week by itself, ever
 <details>
 <summary><b>What is still untested?</b></summary>
 
-Warn, kick, ban, move team and remove from squad have not run against a real player. Disbanding a squad (locked squad rule) has not run on a real server. Damage numbers have not been checked against a real match log. New in 1.1.0 and not yet run on a real game server: demoting a commander, disbanding a squad by button, banning a player who left, the player and queue limits and the server password. No message has been sent to a real Discord channel. New in 1.2.0: the Kill Feed has only seen an emulated game log, so weapon names and its numbers still have to be compared with a real match; the two reminder buttons have not reached real players. New in 1.3.0: Smart Map Pool has written to a made up `ServerConfig` folder only. It has not been checked whether Squad reads the new files while the server runs or only after a restart. New in 1.4.0: the match recording buttons have not run on a real server (the command, where the game writes the file and whether it stops at the end of the match), match history has not seen a real round end, and the Community Ban List check has only answered made up questions. New in 1.5.0: removing a line from `Bans.cfg`, the published ban list and whitelist, and the lists added to `RemoteBanListHosts.cfg` have only run against made up files: it is not known whether Squad applies them while running or how often it reads them again. The Steam check has not run with a real key.
+Warn, kick, ban, move team and remove from squad have not run against a real player. Disbanding a squad (locked squad rule) has not run on a real server. Damage numbers have not been checked against a real match log. New in 1.1.0 and not yet run on a real game server: demoting a commander, disbanding a squad by button, banning a player who left, the player and queue limits and the server password. No message has been sent to a real Discord channel. New in 1.2.0: the Kill Feed has only seen an emulated game log, so weapon names and its numbers still have to be compared with a real match; the two reminder buttons have not reached real players. New in 1.3.0: Smart Map Pool has written to a made up `ServerConfig` folder only. It has not been checked whether Squad reads the new files while the server runs or only after a restart. New in 1.4.0: match history has not seen a real round end, and the Community Ban List check has only answered made up questions. New in 1.5.0: on an empty v10.6.3 server the game read the published ban list and whitelist (at start and at every map load; a list whose address cannot be reached counts as empty), and the recording commands worked. Not tried with players: whether a listed player is kept out, whether a line removed from or written into `Bans.cfg` applies without a restart, in-game notes and the admin camera log. The Steam check has not run with a real key.
 
 </details>
 
