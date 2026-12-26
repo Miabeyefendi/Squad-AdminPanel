@@ -2,7 +2,7 @@
 
 # 📖 Squad Admin Panel Rehberi
 
-**v1.5.1 · Son güncelleme 2026-12-03**
+**v1.5.2 · Son güncelleme 2026-12-26**
 
 [English](./SETUP.md) · **Türkçe**
 
@@ -67,8 +67,8 @@ Bu panel sahte oyunla ve boş bir gerçek sunucuda denendi, **oyunculu gerçek m
 | Ne | Neden |
 |---|---|
 | Çalışan bir Squad sunucusu | Yöneteceğin şey bu |
-| Node.js 18 ya da daha yenisi | SquadJS ve panel bununla çalışır. SquadJS 18'i öneriyor. Panel Node 24 ve 26 ile denendi, 18 ile denenmedi. |
-| SquadJS (son sürüm, panel 4.1.0 ile denendi) | Panel bunun içinde çalışır |
+| Node.js 24 ya da daha yenisi (26 önerilir) | SquadJS 5 bunu şart koşuyor. Panel Node 24 ve 26 ile denendi. |
+| SquadJS (son sürüm, panel 5.0.0 ve 4.1.0 ile denendi) | Panel bunun içinde çalışır |
 | Bir tarayıcı | Paneli açmak için |
 
 > SquadJS'in zaten çalışıyorsa **1. ve 2. adımı atla**, 3. adıma geç.
@@ -136,7 +136,7 @@ Takılırsan: [SquadJS'in resmi kurulum belgesi](https://github.com/Team-Silver-
 
 ### Adım 3: Panel dosyalarını kopyala
 
-1. [Panelin son sürüm sayfasından](https://github.com/Miabeyefendi/Squad-AdminPanel/releases/latest) `Squad-AdminPanel-v1.5.1.zip` dosyasını indir.
+1. [Panelin son sürüm sayfasından](https://github.com/Miabeyefendi/Squad-AdminPanel/releases/latest) `Squad-AdminPanel-v1.5.2.zip` dosyasını indir.
 2. Zip'i aç. İçinde **iki şey** var: `admin-panel.js` dosyası ve `admin-panel` klasörü.
 3. İkisini birden şuraya kopyala: `C:\SquadJS\squad-server\plugins\`
 
@@ -152,7 +152,7 @@ C:\SquadJS\squad-server\plugins\
 └── (SquadJS'in kendi eklentileri)
 ```
 
-**Yanlış:** `plugins\Squad-AdminPanel-v1.5.1\admin-panel.js` (araya fazladan klasör girmiş, o klasörü kaldır, içindekileri `plugins` içine taşı).
+**Yanlış:** `plugins\Squad-AdminPanel-v1.5.2\admin-panel.js` (araya fazladan klasör girmiş, o klasörü kaldır, içindekileri `plugins` içine taşı).
 
 ---
 

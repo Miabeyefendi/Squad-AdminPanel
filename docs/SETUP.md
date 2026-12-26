@@ -2,7 +2,7 @@
 
 # 📖 Squad Admin Panel Setup Guide
 
-**v1.5.1 · Last updated 2026-12-03**
+**v1.5.2 · Last updated 2026-12-26**
 
 **English** · [Türkçe](./KURULUM_TR.md)
 
@@ -53,8 +53,8 @@ It has not yet been tested on a live match with players.
 | What | Why |
 |---|---|
 | A Squad server with RCON | It is what you manage |
-| Node.js 18 or newer | SquadJS and the panel run on it. SquadJS recommends 18. The panel was tested on Node 24 and 26, not on 18 |
-| SquadJS, latest release (tested with 4.1.0) | The panel runs inside it |
+| Node.js 24 or newer (26 recommended) | SquadJS 5 needs it. The panel was tested on Node 24 and 26 |
+| SquadJS, latest release (tested with 5.0.0 and 4.1.0) | The panel runs inside it |
 | A browser | To open the panel |
 
 Where SquadJS runs:

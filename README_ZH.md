@@ -79,8 +79,8 @@
 | | |
 |---|---|
 | Squad 服务器 | 开启 RCON 的专用服务器,或可通过 RCON 访问并经 FTP/SFTP 读取日志的托管服务器 |
-| [SquadJS](https://github.com/Team-Silver-Sphere/SquadJS) | 最新版本,使用 4.1.0 测试 |
-| Node.js | 18 或更高版本。面板在 Node 24 和 26 上测试过,未在 18 上测试 |
+| [SquadJS](https://github.com/Team-Silver-Sphere/SquadJS) | 最新版本,使用 5.0.0 和 4.1.0 测试 |
+| Node.js | SquadJS 5 需要 24 或更高版本(推荐 26);SquadJS 4.1.0 可在 18 或更高版本上运行。面板在 Node 24 和 26 上测试过,未在 18 上测试 |
 | 浏览器 | 新版 Chrome、Edge 或 Firefox |
 
 ### 技术栈
@@ -90,7 +90,7 @@
 
 ### 安装步骤
 
-1. 从[发布页面](https://github.com/Miabeyefendi/Squad-AdminPanel/releases/latest)下载 `Squad-AdminPanel-v1.5.1.zip`。
+1. 从[发布页面](https://github.com/Miabeyefendi/Squad-AdminPanel/releases/latest)下载 `Squad-AdminPanel-v1.5.2.zip`。
 2. 将 `admin-panel.js` 和 `admin-panel` 文件夹解压到 SquadJS 的 `squad-server/plugins/`。
 3. 在 `config.json` 的 `plugins` 列表中添加:
 
@@ -103,12 +103,12 @@
 <details>
 <summary><b>关于发布文件</b></summary>
 
-压缩包是本仓库 `src/squadjs/` (tag `v1.5.1`) 的原样副本,并在 `admin-panel/` 中加入了 `LICENSE` 和 `NOTICE`。没有编译、压缩或打包。
+压缩包是本仓库 `src/squadjs/` (tag `v1.5.2`) 的原样副本,并在 `admin-panel/` 中加入了 `LICENSE` 和 `NOTICE`。没有编译、压缩或打包。
 
-`Squad-AdminPanel-v1.5.1.zip` 的 SHA-256:
+`Squad-AdminPanel-v1.5.2.zip` 的 SHA-256:
 
 ```
-81546913c4e4f9975ece2b4229cc2c097a723952e16ed43de92c31a48c6e7aa6
+84b881e3b14f6132eef8bec67defe239f76702a1b452c4258b616fd4fd739c19
 ```
 
 </details>

@@ -16,7 +16,7 @@ const INFO = {
   '05-raas-best': ['Only RAAS', 'Most played RAAS layer of every map. No Invasion.'],
   '06-invasion-best': ['Only Invasion', 'Most played Invasion layer of every map. No RAAS.'],
   '07-size-large': ['Big Maps', 'Only maps of 4 km and more.'],
-  '08-size-medium': ['Medium Maps', 'Only Narva, Mutaha, Fallujah and Anvil. 4 vote options.'],
+  '08-size-medium': ['Medium Maps', 'Only Narva, Mutaha, Fallujah, Anvil and Oskil River. 4 vote options.'],
   '09-size-small': ['Small Maps', 'Only Sumari, Logar, Fools Road, Mestia and Kokan. 4 vote options.'],
   '13-seed-low-players': ['Seed (low player count)', 'Small, fast RAAS maps while the server fills up. Goes on top of any other pool.'],
   '14-biome-balanced': ['Biome Balanced', 'Desert and forest maps about half and half.'],

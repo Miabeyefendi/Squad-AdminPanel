@@ -79,8 +79,8 @@
 | | |
 |---|---|
 | Servidor Squad | Con RCON activado, o alojado con RCON y registros por FTP o SFTP |
-| [SquadJS](https://github.com/Team-Silver-Sphere/SquadJS) | Última versión, probado con 4.1.0 |
-| Node.js | 18 o superior. El panel se probó con Node 24 y 26, no con 18 |
+| [SquadJS](https://github.com/Team-Silver-Sphere/SquadJS) | Última versión, probado con 5.0.0 y 4.1.0 |
+| Node.js | 24 o superior para SquadJS 5 (se recomienda 26); SquadJS 4.1.0 funciona con 18 o superior. El panel se probó con Node 24 y 26, no con 18 |
 | Navegador | Chrome, Edge o Firefox actual |
 
 ### Creado con
@@ -90,7 +90,7 @@
 
 ### Instalar
 
-1. Descarga `Squad-AdminPanel-v1.5.1.zip` de la [página de versiones](https://github.com/Miabeyefendi/Squad-AdminPanel/releases/latest).
+1. Descarga `Squad-AdminPanel-v1.5.2.zip` de la [página de versiones](https://github.com/Miabeyefendi/Squad-AdminPanel/releases/latest).
 2. Extrae `admin-panel.js` y la carpeta `admin-panel` en `squad-server/plugins/` de SquadJS.
 3. Añade a la lista `plugins` de `config.json`:
 
@@ -103,12 +103,12 @@
 <details>
 <summary><b>Sobre el archivo de la versión</b></summary>
 
-El zip es una copia de `src/squadjs/` (tag `v1.5.1`) con `LICENSE` y `NOTICE` dentro de `admin-panel/`. No hay compilación ni código minificado.
+El zip es una copia de `src/squadjs/` (tag `v1.5.2`) con `LICENSE` y `NOTICE` dentro de `admin-panel/`. No hay compilación ni código minificado.
 
-SHA-256 de `Squad-AdminPanel-v1.5.1.zip`:
+SHA-256 de `Squad-AdminPanel-v1.5.2.zip`:
 
 ```
-81546913c4e4f9975ece2b4229cc2c097a723952e16ed43de92c31a48c6e7aa6
+84b881e3b14f6132eef8bec67defe239f76702a1b452c4258b616fd4fd739c19
 ```
 
 </details>

@@ -81,8 +81,8 @@
 | | |
 |---|---|
 | Squad sunucusu | RCON açık dedicated sunucu, ya da RCON'a ve FTP/SFTP ile loglara erişilen hosting |
-| [SquadJS](https://github.com/Team-Silver-Sphere/SquadJS) | Son sürüm, 4.1.0 ile denendi |
-| Node.js | 18 ya da daha yeni. Panel Node 24 ve 26 ile denendi, 18 ile denenmedi |
+| [SquadJS](https://github.com/Team-Silver-Sphere/SquadJS) | Son sürüm, 5.0.0 ve 4.1.0 ile denendi |
+| Node.js | SquadJS 5 için 24 ya da daha yeni (26 önerilir); SquadJS 4.1.0 18 ve üstünde çalışır. Panel Node 24 ve 26 ile denendi, 18 ile denenmedi |
 | Tarayıcı | Güncel Chrome, Edge ya da Firefox |
 
 ### Kullanılanlar
@@ -92,7 +92,7 @@
 
 ### Kur
 
-1. [Sürüm sayfasından](https://github.com/Miabeyefendi/Squad-AdminPanel/releases/latest) `Squad-AdminPanel-v1.5.1.zip` dosyasını indir.
+1. [Sürüm sayfasından](https://github.com/Miabeyefendi/Squad-AdminPanel/releases/latest) `Squad-AdminPanel-v1.5.2.zip` dosyasını indir.
 2. İçindeki `admin-panel.js` ve `admin-panel` klasörünü SquadJS'in `squad-server/plugins/` klasörüne çıkar.
 3. `config.json` içindeki `plugins` listesine ekle:
 
@@ -105,12 +105,12 @@
 <details>
 <summary><b>Sürüm dosyası hakkında</b></summary>
 
-Zip, bu depodaki `src/squadjs/` (tag `v1.5.1`) klasörünün düz kopyasıdır, `admin-panel/` içine `LICENSE` ve `NOTICE` eklenmiştir. Derleme, küçültme ya da paketleme yoktur.
+Zip, bu depodaki `src/squadjs/` (tag `v1.5.2`) klasörünün düz kopyasıdır, `admin-panel/` içine `LICENSE` ve `NOTICE` eklenmiştir. Derleme, küçültme ya da paketleme yoktur.
 
-`Squad-AdminPanel-v1.5.1.zip` SHA-256:
+`Squad-AdminPanel-v1.5.2.zip` SHA-256:
 
 ```
-81546913c4e4f9975ece2b4229cc2c097a723952e16ed43de92c31a48c6e7aa6
+84b881e3b14f6132eef8bec67defe239f76702a1b452c4258b616fd4fd739c19
 ```
 
 </details>

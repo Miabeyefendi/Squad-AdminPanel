@@ -8,6 +8,20 @@ All notable changes to **Squad-AdminPanel** are recorded here. The format follow
 
 ---
 
+## [1.5.2] - 2026-12-26
+
+Checked with automated tests and real SquadJS 5.0.0 and 4.1.0 against an emulated game, not on a live server.
+
+### Changed
+
+- Smart Map Pool carries the pools of Squad-MapPool 1.1.1: Oskil River (Squad 10.7) is in them, counted as a medium map.
+- Works with SquadJS 5.0.0, which needs Node.js 24 or newer.
+
+### Fixed
+
+- SquadJS 5: a player who left is taken off the lists right away, so a team message no longer tries to reach them.
+- SquadJS 5: the join log names a player SquadJS has not listed yet.
+
 ## [1.5.1] - 2026-12-03
 
 Tried on an empty Squad v10.6.3 server, without players.
@@ -124,6 +138,7 @@ First release. Not yet tested on a live match with players.
 
 - Salted scrypt password hashes, brute force protection, AES-256-GCM encrypted data, strict Content-Security-Policy, cross-site and host name checks, no-index headers.
 
+[1.5.2]: https://github.com/Miabeyefendi/Squad-AdminPanel/releases/tag/v1.5.2
 [1.5.1]: https://github.com/Miabeyefendi/Squad-AdminPanel/releases/tag/v1.5.1
 [1.5.0]: https://github.com/Miabeyefendi/Squad-AdminPanel/releases/tag/v1.5.0
 [1.4.0]: https://github.com/Miabeyefendi/Squad-AdminPanel/releases/tag/v1.4.0

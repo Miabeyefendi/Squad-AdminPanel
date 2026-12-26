@@ -205,6 +205,17 @@ test('a player who already left the list is still named in the leave log', () =>
   assert.deepEqual([store.logs.conn[0].player, store.logs.conn[0].id], ['Leaver', gone]);
 });
 
+test('SquadJS 5: a join without a listed player is still named, a leave asks for the list again', () => {
+  const { server, store } = setup();
+  let updates = 0;
+  server.updatePlayerList = () => { updates += 1; };
+  const tracker = new Tracker({ server, store, rules: new Rules({ server, store }) });
+  tracker.onConnected({ player: null, raw: '[2026.12.26-10.00.00:000][ 1]LogNet: Join succeeded: Early Bird' });
+  assert.equal(store.logs.conn[0].player, 'Early Bird');
+  tracker.onDisconnected({ player: null, raw: `UniqueId: RedpointEOS:${eos(78)}` });
+  assert.equal(updates, 1);
+});
+
 test('logs survive a restart, old files are removed', () => {
   const dir = tmp();
   const day = 86400000;

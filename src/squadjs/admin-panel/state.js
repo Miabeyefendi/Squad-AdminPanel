@@ -160,7 +160,9 @@ export class Tracker {
   }
 
   onConnected(info) {
-    this.store.log('conn', { event: 'Joined', player: info.player?.name || info.eosID, id: info.player?.eosID });
+    // SquadJS 5 takes the ids out of this event; a player it has not listed yet is named from the log line
+    const name = info.player?.name || /Join succeeded: (.+)$/.exec(info.raw || '')?.[1] || 'Unknown';
+    this.store.log('conn', { event: 'Joined', player: name, id: info.player?.eosID });
     if (info.player) this.integrations?.check(info.player);
     this.changed();
   }
@@ -239,6 +241,8 @@ export class Tracker {
     const id = info.player?.eosID || /RedpointEOS:([0-9a-f]{32})/i.exec(info.raw || '')?.[1];
     const name = info.player?.name || (id && this.store.player(id).name);
     this.store.log('conn', { event: 'Left', player: name || 'Unknown', id });
+    // SquadJS 5 keeps a player who left in its list until the next update, up to 30 seconds
+    Promise.resolve(this.server.updatePlayerList?.()).then(() => this.changed()).catch(() => {});
     this.changed();
   }
 
